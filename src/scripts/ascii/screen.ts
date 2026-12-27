@@ -16,6 +16,7 @@ export class Screen {
   #draw: Draw
   #isVisible = false
   #last = 0
+  #shown: string[] = []
   #time = 0
 
   constructor(
@@ -34,7 +35,10 @@ export class Screen {
       this.theme = readTheme()
       this.render()
     }).observe(document.documentElement, { attributeFilter: ['data-theme'] })
-    void document.fonts.load(FONT).then(() => this.render())
+    void document.fonts.load(FONT).then(() => {
+      this.#shown = []
+      this.render()
+    })
   }
 
   get isStill() {
@@ -72,6 +76,9 @@ export class Screen {
     const { canvas } = this
     this.#cells = Array.from({ length: this.cols * this.rows })
     this.#draw(this, this.#time)
+    const next = this.#cells.map((char, index) => (char ? char + this.#colors[index]! : ''))
+    if (next.length === this.#shown.length && next.every((cell, index) => cell === this.#shown[index])) return
+    this.#shown = next
     this.#context.clearRect(0, 0, canvas.width, canvas.height)
     for (const [index, char] of this.#cells.entries()) {
       if (!char) continue
@@ -100,6 +107,7 @@ export class Screen {
     this.#context.setTransform(ratio, 0, 0, ratio, 0, 0)
     this.#context.font = FONT
     this.#context.textBaseline = 'top'
+    this.#shown = []
     this.render()
   }
 
