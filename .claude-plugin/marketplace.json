@@ -1,0 +1,26 @@
+{
+  "name": "trueberryless",
+  "owner": {
+    "name": "trueberryless",
+    "url": "https://felixs.dev"
+  },
+  "description": "Skills for building web apps with care.",
+  "plugins": [
+    {
+      "name": "atproto",
+      "description": "Build a web app where people sign in with their own account and keep their own data.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/atproto-app",
+        "./skills/atproto-data",
+        "./skills/atproto-sign-in",
+        "./skills/offline-sync",
+        "./skills/web-interface",
+        "./skills/web-release"
+      ],
+      "homepage": "https://skills.felixs.dev/atproto",
+      "license": "MIT"
+    }
+  ]
+}
