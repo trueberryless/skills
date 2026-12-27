@@ -1,0 +1,40 @@
+{
+  "name": "skills",
+  "private": true,
+  "description": "Skills and prompts for building web apps with care.",
+  "homepage": "https://skills.felixs.dev/",
+  "bugs": {
+    "url": "https://github.com/trueberryless/skills/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/trueberryless/skills.git"
+  },
+  "license": "MIT",
+  "author": "trueberryless <trueberryless@gmail.com> (https://felixs.dev)",
+  "type": "module",
+  "scripts": {
+    "check:all": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm knip && pnpm skills:check && pnpm test",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check .",
+    "knip": "knip",
+    "lint": "oxlint",
+    "skills:build": "node scripts/build-marketplace.ts",
+    "skills:check": "node scripts/build-marketplace.ts --check",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.10",
+    "knip": "^6.57.0",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
+  },
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=24.15.0"
+  }
+}
