@@ -73,11 +73,13 @@ const options = [
         </button>
       ))}
     </div>
-    <ul class="cards">
-      {tasks.map((task) => (
-        <PromptCard hasPick task={task} />
-      ))}
-    </ul>
+    <div class="frame">
+      <ul class="cards">
+        {tasks.map((task) => (
+          <PromptCard hasPick task={task} />
+        ))}
+      </ul>
+    </div>
   </section>
 
   <section class="build" id="builder">

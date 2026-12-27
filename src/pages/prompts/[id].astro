@@ -102,10 +102,12 @@ const recommended = tasks.filter((entry) => isRecommended(entry, DEFAULT_OPTIONS
       </aside>
     </div>
     <h2 class="next">Goes well with it</h2>
-    <ul class="cards">
-      {next.map((entry) => (
-        <PromptCard task={entry} />
-      ))}
-    </ul>
+    <div class="frame">
+      <ul class="cards">
+        {next.map((entry) => (
+          <PromptCard task={entry} />
+        ))}
+      </ul>
+    </div>
   </div>
 </Page>

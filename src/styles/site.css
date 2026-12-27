@@ -267,9 +267,7 @@
     text-decoration: none;
   }
 
-  .header nav a[aria-current],
-  .header nav a:hover,
-  .footer a:hover {
+  .header nav a[aria-current] {
     color: var(--accent);
   }
 
@@ -289,20 +287,12 @@
     transition: translate 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
   }
 
-  .brand:hover .logo {
-    translate: 0 -4px;
-  }
-
   .icon-button {
     display: grid;
     height: 2.75rem;
     margin-inline: -0.5rem -0.8125rem;
     place-items: center;
     width: 2.75rem;
-  }
-
-  .icon-button:hover {
-    color: var(--accent);
   }
 
   [data-theme='dark'] .moon,
@@ -324,21 +314,15 @@
     min-height: 3rem;
     padding: 0.5rem 1.25rem;
     text-decoration: none;
-    transition: border-color 0.15s;
-  }
-
-  .button:hover {
-    border-color: var(--text);
+    transition:
+      background 0.15s,
+      border-color 0.15s;
   }
 
   .button.main {
     background: var(--accent);
     border-color: var(--accent);
     color: var(--on-accent);
-  }
-
-  .button.main:hover {
-    border-color: var(--text);
   }
 
   .button.small {
@@ -526,37 +510,33 @@
     padding: 0.25rem 0.75rem;
   }
 
-  .filters button:hover {
-    color: var(--text);
-  }
-
   .filters button[aria-pressed='true'] {
     background: var(--text);
     color: var(--bg);
   }
 
-  .cards {
+  .frame {
     border: 1px solid var(--border);
     border-radius: 0.75rem;
+    overflow: hidden;
+  }
+
+  .cards {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
-    overflow: hidden;
+    margin: 0 -1px -1px 0;
   }
 
   .card {
     background: var(--card);
-    box-shadow: 0 0 0 0.5px var(--border);
+    border: 1px solid var(--border);
     display: grid;
     gap: 0.75rem;
     grid-row: span 5;
-    transition: background 0.15s;
+    margin: -1px 0 0 -1px;
     grid-template-rows: subgrid;
     padding: 1.5rem;
     position: relative;
-  }
-
-  .card:hover {
-    background: color-mix(in srgb, var(--card) 94%, var(--text));
   }
 
   .card-meta {
@@ -577,10 +557,6 @@
   a.track {
     min-height: 1.75rem;
     text-decoration: none;
-  }
-
-  a.track:hover {
-    color: var(--accent);
   }
 
   .card .track {
@@ -612,11 +588,6 @@
     text-decoration: none;
   }
 
-  .card :is(h2, h3) a:hover {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-  }
-
   .card .result {
     font-size: 0.9375rem;
   }
@@ -632,6 +603,17 @@
 
   .skill-card > svg {
     color: var(--accent);
+    transition: translate 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+
+  .skill-card a:focus-visible {
+    outline: none;
+  }
+
+  .skill-card a:focus-visible::after {
+    border-radius: 0.5rem;
+    outline: 2px solid var(--accent);
+    outline-offset: -5px;
   }
 
   .skill-card a::after {
@@ -649,10 +631,6 @@
 
   .skill-more svg {
     transition: translate 0.2s;
-  }
-
-  .skill-card:hover .skill-more svg {
-    translate: 0.25rem 0;
   }
 
   .install {
@@ -1054,8 +1032,11 @@
     color: var(--muted);
   }
 
-  .detail dd.track {
+  .detail dd,
+  .detail dd .track {
     color: inherit;
+    display: flex;
+    min-height: 0;
   }
 
   .links a {
@@ -1063,7 +1044,7 @@
     text-decoration: none;
   }
 
-  .links a:is(:hover, [aria-current]) {
+  .links a[aria-current] {
     color: var(--accent);
   }
 
@@ -1226,6 +1207,61 @@
     .meadow {
       height: 17rem;
     }
+  }
+}
+
+@layer components {
+  @media (hover: hover) {
+    :is(.card, .detail, .footer, .header nav, .lede, .links) a:hover,
+    .icon-button:hover,
+    .skill-card:hover a {
+      color: var(--accent);
+    }
+
+    :is(.brand, .footer .brand):hover {
+      color: var(--text);
+    }
+
+    .brand:hover .logo,
+    .skill-card:hover > svg {
+      translate: 0 -4px;
+    }
+
+    .skill-card:hover .skill-more svg {
+      translate: 0.25rem 0;
+    }
+
+    .button:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .button.main:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--accent) 86%, var(--text));
+      border-color: transparent;
+      color: var(--on-accent);
+    }
+
+    .filters button:hover:not([aria-pressed='true']) {
+      background: color-mix(in srgb, var(--text) 8%, transparent);
+      color: var(--text);
+    }
+
+    .pick:not(:has(:checked)):hover .pick-text,
+    .segments label:hover :not(:checked) + span {
+      color: var(--text);
+    }
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .header[data-scrolled] {
+    backdrop-filter: none;
+    background: var(--bg);
+  }
+
+  .tray {
+    box-shadow: none;
   }
 }
 
