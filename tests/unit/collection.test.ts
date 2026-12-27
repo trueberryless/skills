@@ -16,8 +16,8 @@ const skill: Skill = {
 }
 
 function createCollection(changes: Partial<Skill> = {}, skills = ['demo']): Collection {
-  const group = { body: '', description: 'A group.', name: 'group', skills, title: 'Group' }
-  return { groups: [group], skills: new Map([['demo', { ...skill, ...changes }]]) }
+  const group = { body: '', description: 'A group.', name: 'group', prompts: [], skills, title: 'Group', tracks: [] }
+  return { groups: [group], skills: new Map([['demo', { ...skill, ...changes }]]), tasks: new Map() }
 }
 
 describe('getProblems', () => {

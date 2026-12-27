@@ -3,6 +3,8 @@ import { join } from 'node:path'
 
 import { parse } from 'yaml'
 
+import type { Task, Track } from './compose.ts'
+
 const FRONTMATTER_RE = /^---\n([\s\S]+?)\n---\n+([\s\S]*)$/
 const LINK_RE = /`((?:references|assets)\/[\w./{},-]+)`/g
 const NAME_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
@@ -15,10 +17,17 @@ export async function loadCollection(root: string): Promise<Collection> {
   const skills = await Promise.all(names.filter((name) => !name.startsWith('.')).map((name) => loadSkill(root, name)))
   const files = (await readdir(join(root, 'groups'))).filter((file) => file.endsWith('.md'))
   const groups = await Promise.all(files.map((file) => loadGroup(root, file)))
-  return { groups, skills: new Map(skills.map((skill) => [skill.name, skill])) }
+  const tasks = await Promise.all(
+    groups.flatMap(({ name, prompts }) => prompts.map((id) => loadTask(join(root, 'groups', name), id))),
+  )
+  return {
+    groups,
+    skills: new Map(skills.map((skill) => [skill.name, skill])),
+    tasks: new Map(tasks.map((task) => [task.id, task])),
+  }
 }
 
-export function getProblems({ groups, skills }: Collection): string[] {
+export function getProblems({ groups, skills, tasks }: Collection): string[] {
   const problems: string[] = []
   for (const skill of skills.values()) {
     const report = (problem: string) => problems.push(`skills/${skill.folder}: ${problem}`)
@@ -35,6 +44,17 @@ export function getProblems({ groups, skills }: Collection): string[] {
     if (!groups.some((group) => group.skills.includes(skill.name))) report('is in no group.')
   }
   for (const group of groups) {
+    for (const id of group.prompts) {
+      const { skill, sources, track } = tasks.get(id)!
+      if (sources.some((source) => Object.keys(source).join() !== 'label,url'))
+        problems.push(
+          `groups/${group.name}/${id}.md: every source needs exactly a \`label\` and a \`url\`. Quote them.`,
+        )
+      if (!group.skills.includes(skill))
+        problems.push(`groups/${group.name}/${id}.md: the skill \`${skill}\` is not in the group.`)
+      if (!group.tracks.some((entry) => entry.id === track))
+        problems.push(`groups/${group.name}/${id}.md: the track \`${track}\` doesn't exist.`)
+    }
     for (const name of group.skills) {
       if (!skills.has(name)) problems.push(`groups/${group.name}.md: the skill \`${name}\` doesn't exist.`)
     }
@@ -68,6 +88,11 @@ async function loadGroup(root: string, file: string): Promise<Group> {
   return { ...data, body }
 }
 
+async function loadTask(folder: string, id: string): Promise<Task> {
+  const { body, data } = await loadMarkdown<Omit<Task, 'body' | 'id'>>(join(folder, `${id}.md`))
+  return { ...data, body: body.trim(), id }
+}
+
 async function loadSkill(root: string, folder: string): Promise<Skill> {
   const directory = join(root, 'skills', folder)
   const { body, data } = await loadMarkdown<SkillFrontmatter>(join(directory, 'SKILL.md'))
@@ -88,14 +113,17 @@ async function loadMarkdown<T>(path: string): Promise<{ body: string; data: T }>
 export interface Collection {
   groups: Group[]
   skills: Map<string, Skill>
+  tasks: Map<string, Task>
 }
 
-export interface Group {
+interface Group {
   body: string
   description: string
   name: string
+  prompts: string[]
   skills: string[]
   title: string
+  tracks: Track[]
 }
 
 export interface Skill {
