@@ -528,13 +528,9 @@
   .filters[data-dock]::before {
     background: var(--bar);
     border: 1px solid var(--border);
-    border-radius: 0 0 0.75rem 0.75rem;
+    border-radius: 0 0 0.75rem var(--inwards);
     border-top: 0;
     inset: -1px;
-  }
-
-  .filters[data-dock='flush']::before {
-    border-end-start-radius: 0;
   }
 
   .filters[data-dock]::after {
@@ -543,14 +539,21 @@
       transparent calc(var(--curve) - 1px), var(--border) calc(var(--curve) - 0.5px) var(--curve),
       var(--bar) calc(var(--curve) + 0.5px);
     --hole: transparent calc(var(--curve) - 1px), #000 calc(var(--curve) - 0.5px);
+    --low-edge:
+      transparent calc(var(--outwards) - 1px), var(--border) calc(var(--outwards) - 0.5px) var(--outwards),
+      var(--bar) calc(var(--outwards) + 0.5px);
+    --low-hole: transparent calc(var(--outwards) - 1px), #000 calc(var(--outwards) - 0.5px);
+    --low-place: calc(var(--curve) - 1px) 100%;
     background:
-      radial-gradient(circle at 0 100%, var(--edge)) 0 0 / var(--curve) 100% no-repeat,
-      radial-gradient(circle at 100% 100%, var(--edge)) 100% 0 / var(--curve) 100% no-repeat;
-    height: var(--curve);
-    inset: -1px calc(-1 * var(--curve)) auto;
+      radial-gradient(circle at 0 100%, var(--edge)) 0 0 / var(--curve) var(--curve) no-repeat,
+      radial-gradient(circle at 100% 100%, var(--edge)) 100% 0 / var(--curve) var(--curve) no-repeat,
+      linear-gradient(var(--border)) var(--low-place) / 1px var(--outwards) no-repeat,
+      radial-gradient(circle at 100% 100%, var(--low-edge)) var(--low-place) / var(--outwards) var(--outwards) no-repeat;
+    inset: -1px calc(-1 * var(--curve)) calc(-1 * var(--outwards));
     mask:
-      radial-gradient(circle at 0 100%, var(--hole)) 0 0 / var(--curve) 100% no-repeat,
-      radial-gradient(circle at 100% 100%, var(--hole)) 100% 0 / var(--curve) 100% no-repeat;
+      radial-gradient(circle at 0 100%, var(--hole)) 0 0 / var(--curve) var(--curve) no-repeat,
+      radial-gradient(circle at 100% 100%, var(--hole)) 100% 0 / var(--curve) var(--curve) no-repeat,
+      radial-gradient(circle at 100% 100%, var(--low-hole)) var(--low-place) / var(--outwards) var(--outwards) no-repeat;
   }
 
   .filters button {

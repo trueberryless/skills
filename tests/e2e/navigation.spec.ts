@@ -132,8 +132,13 @@ test('the filters join the header while the list scrolls by', async ({ page }) =
   const [bar, header] = [await filters.boundingBox(), await page.locator('.header').boundingBox()]
   expect(bar!.y).toBe(header!.y + header!.height - 1)
 
+  const getCurve = () =>
+    filters.evaluate(({ style }) => [style.getPropertyValue('--outwards'), style.getPropertyValue('--inwards')])
+  expect(await getCurve()).toEqual(['12px', '0px'])
+
   await scrollTo('#build', 'start')
   await expect(filters).toHaveAttribute('data-dock', 'leaving')
+  expect(await getCurve()).toEqual(['0px', '12px'])
 
   await page.setViewportSize({ height: 844, width: 390 })
   await expect(filters).not.toHaveAttribute('data-dock')
