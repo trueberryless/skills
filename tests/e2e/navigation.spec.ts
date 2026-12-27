@@ -49,3 +49,23 @@ test('leads from every page to the skills and back', async ({ page }) => {
   await page.getByRole('main').getByRole('link', { exact: true, name: 'skills' }).click()
   await expect(page).toHaveURL('/skills')
 })
+
+test('the header is solid when people ask for less transparency', async ({ page }) => {
+  const session = await page.context().newCDPSession(page)
+  const getAlpha = () =>
+    page.locator('.header').evaluate((header) => {
+      const context = new OffscreenCanvas(1, 1).getContext('2d')!
+      context.fillStyle = getComputedStyle(header).backgroundColor
+      context.fillRect(0, 0, 1, 1)
+      return context.getImageData(0, 0, 1, 1).data[3]
+    })
+  await page.goto('/')
+  await page.evaluate(() => window.scrollTo(0, 600))
+  await expect.poll(getAlpha).toBeGreaterThan(200)
+  expect(await getAlpha()).toBeLessThan(255)
+  await session.send('Emulation.setEmulatedMedia', {
+    features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }],
+  })
+  await expect.poll(getAlpha).toBe(255)
+  await expect(page.locator('.header')).toHaveCSS('backdrop-filter', 'none')
+})
