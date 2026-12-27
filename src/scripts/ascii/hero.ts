@@ -2,15 +2,18 @@ import { fade } from '../fade.ts'
 import { drawBalloon, mix, MOUTH } from './balloon.ts'
 import { createRandom } from './random.ts'
 import { CELL, Screen } from './screen.ts'
+import { Spin } from './spin.ts'
 
 const CLOUDS = [
   ['     .--.       ', '  .-(____).--.  ', ' (____________) '],
   ['   .---.    ', ' .(_____).  ', '(_________) '],
   ['  .--.  ', '(______)'],
 ]
+const DRAG_START = 6
 const ESCAPE_CLICKS = 5
 const FAR = ['.-.', '( )', " ' "]
 const FLEET_SECONDS = 14
+const MAX_SPARKS = 70
 const SECRET = 'fly'
 const HEADER = 64
 const BASKET = 96
@@ -35,7 +38,10 @@ export function startHero(canvas: HTMLCanvasElement) {
     x: random(),
     y: 0.3 + (index / 6) * 0.6,
   }))
-  const state = { clicks: 0, escape: -1, flame: 0, fleet: 0, lift: 0, pointer: 0, speed: 0.28, turn: 0.4, wave: 0 }
+  const state = { clicks: 0, escape: -1, flame: 0, fleet: 0, lift: 0, pointer: 0, wave: 0 }
+  const spin = new Spin()
+  let size = 1
+  let sparks: Spark[] = []
   let disc = { radius: 0, x: 0, y: 0 }
   let last = 0
 
@@ -92,8 +98,8 @@ export function startHero(canvas: HTMLCanvasElement) {
     state.lift += (state.flame * 46 - state.lift) * delta * 1.4
     state.wave = Math.max(0, state.wave - delta)
     state.clicks = Math.max(0, state.clicks - delta * 0.6)
-    state.speed += (0.28 - state.speed) * delta * 0.8
-    state.turn += state.speed * delta
+    spin.step(delta)
+    size = radius
     const pulse = Math.max(0, Math.sin(time * 0.55) - 0.82) * 4
 
     let away = 0
@@ -123,15 +129,49 @@ export function startHero(canvas: HTMLCanvasElement) {
       }
     }
 
+    const center = {
+      x: (isWide ? width * 0.745 : width * 0.5) + Math.sin(time * 0.31) * 9 + spin.offset,
+      y:
+        Math.max(isWide ? height * 0.38 : 0, HEADER + GAP + radius) +
+        Math.sin(time * 0.62) * 8 -
+        state.lift -
+        away -
+        spin.thrill * 10,
+    }
     drawBalloon(view, {
-      flame: Math.min(1, Math.max(state.flame, pulse, state.escape >= 0 && state.escape < 4 ? 1 : 0)),
+      flame: Math.min(1, Math.max(state.flame, pulse, spin.thrill, state.escape >= 0 && state.escape < 4 ? 1 : 0)),
       radius,
-      sway: Math.sin(time * 0.5) * 0.045 + state.pointer * 0.07,
-      turn: state.turn,
-      wave: state.wave > 0 && Math.floor(time * 3) % 2 === 0,
-      x: (isWide ? width * 0.745 : width * 0.5) + Math.sin(time * 0.31) * 9,
-      y: Math.max(isWide ? height * 0.38 : 0, HEADER + GAP + radius) + Math.sin(time * 0.62) * 8 - state.lift - away,
+      sway: Math.sin(time * 0.5) * 0.045 + state.pointer * 0.07 + spin.pull * 0.16,
+      turn: spin.turn,
+      wave: spin.thrill > 0.1 || (state.wave > 0 && Math.floor(time * 3) % 2 === 0),
+      ...center,
     })
+
+    if (spin.thrill > 0 && sparks.length < MAX_SPARKS && Math.random() < delta * (20 + spin.thrill * 60)) {
+      const angle = (Math.random() - 0.5) * 2.4
+      sparks.push({
+        age: 0,
+        color: Math.floor(Math.random() * 3),
+        life: 0.7 + Math.random() * 0.7,
+        speedX: -Math.sign(spin.speed) * (90 + spin.thrill * 220) * (0.5 + Math.random() * 0.5),
+        speedY: -30 - Math.random() * 90,
+        x: center.x - Math.sign(spin.speed) * radius * Math.cos(angle),
+        y: center.y + radius * Math.sin(angle) * 0.7,
+      })
+    }
+    sparks = sparks.filter((spark) => spark.age < spark.life)
+    for (const spark of sparks) {
+      spark.age += delta
+      spark.speedY += 130 * delta
+      spark.x += spark.speedX * delta
+      spark.y += spark.speedY * delta
+      const [col, row] = [spark.x / CELL.width, spark.y / CELL.height]
+      if (isBehindText(col, row)) continue
+      const age = spark.age / spark.life
+      const color = theme.stripes[[0, 1, 4][spark.color]!]!
+      view.put(col, row, age < 0.35 ? '*' : age < 0.7 ? '+' : '.', mix(color, theme.bg, 1.2 - age))
+    }
+    view.isLively = spin.isLively || sparks.length > 0
   })
 
   const balloon = hero.querySelector<HTMLElement>('[data-balloon]')!
@@ -139,32 +179,34 @@ export function startHero(canvas: HTMLCanvasElement) {
     const { left, top } = canvas.getBoundingClientRect()
     return Math.hypot(event.clientX - left - disc.x, event.clientY - top - disc.y) < disc.radius * 1.15
   }
-  let dragX: number | undefined
+  let startX = 0
+  let isDragged = false
   hero.addEventListener('pointermove', (event) => {
-    const { clientX } = event
-    if (event.pointerType === 'touch' && dragX === undefined) return
-    if (event.pointerType !== 'touch') state.pointer = (clientX / window.innerWidth) * 2 - 1
-    hero.style.cursor = isOnDisc(event) ? 'pointer' : ''
-    balloon.style.cursor = isOnDisc(event) ? 'pointer' : ''
-    if (dragX === undefined) return
-    state.turn -= (clientX - dragX) * 0.008
-    state.speed = Math.max(-3, Math.min(3, (dragX - clientX) * 0.25))
-    dragX = clientX
+    if (event.pointerType !== 'touch') {
+      state.pointer = (event.clientX / window.innerWidth) * 2 - 1
+      const cursor = isOnDisc(event) && !spin.isHeld ? 'pointer' : ''
+      hero.style.cursor = cursor
+      balloon.style.cursor = cursor
+    }
+    if (!spin.isHeld) return
+    if (Math.abs(event.clientX - startX) > DRAG_START) isDragged = true
+    spin.move(event.clientX, event.timeStamp, size)
     if (screen.isStill) screen.render()
   })
   hero.addEventListener('click', (event) => {
-    if (isOnDisc(event)) document.querySelector<HTMLButtonElement>('[data-theme-toggle]')?.click()
+    if (!isDragged && isOnDisc(event)) document.querySelector<HTMLButtonElement>('[data-theme-toggle]')?.click()
   })
-  balloon.addEventListener('pointerdown', ({ clientX }) => {
-    dragX = clientX
+  balloon.addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary || event.button !== 0) return
+    isDragged = false
+    startX = event.clientX
+    balloon.setPointerCapture(event.pointerId)
+    spin.grab(event.clientX, event.timeStamp)
   })
-  for (const type of ['pointerup', 'pointercancel']) {
-    window.addEventListener(type, () => {
-      dragX = undefined
-    })
-  }
+  balloon.addEventListener('pointerup', ({ timeStamp }) => spin.release(timeStamp, size))
+  balloon.addEventListener('pointercancel', () => spin.cancel())
   balloon.addEventListener('click', (event) => {
-    if (isOnDisc(event)) return
+    if (isDragged || isOnDisc(event)) return
     state.flame = 1
     state.wave = 2.5
     state.clicks++
@@ -231,6 +273,16 @@ function drawShootingStar(view: Screen, time: number, width: number, height: num
 
 interface Disc {
   radius: number
+  x: number
+  y: number
+}
+
+interface Spark {
+  age: number
+  color: number
+  life: number
+  speedX: number
+  speedY: number
   x: number
   y: number
 }

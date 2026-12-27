@@ -3,7 +3,7 @@ import type { Screen } from './screen.ts'
 
 const BASKET = [
   '\\    \u00a0 \u00a0    /',
-  ' \\   \u00a0 \u00a0   / ',
+  ' \\\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0/ ',
   '  |\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0|  ',
   '  |\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0|  ',
   '  [#=#=#=#]  ',

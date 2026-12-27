@@ -2,12 +2,14 @@ export const CELL = { height: 16, width: 9 }
 
 const FONT = '500 14px "Geist Mono Variable", ui-monospace, Menlo, monospace'
 const FRAME_MS = 28
+const LIVELY_FRAME_MS = 12
 
 const isCalm = window.matchMedia('(prefers-reduced-motion: reduce)')
 const screens = new Set<Screen>()
 
 export class Screen {
   cols = 0
+  isLively = false
   rows = 0
   theme: Theme = readTheme()
   #cells: (string | undefined)[] = []
@@ -116,7 +118,7 @@ export class Screen {
       this.#last = 0
       return
     }
-    if (now - this.#last >= FRAME_MS) {
+    if (now - this.#last >= (this.isLively ? LIVELY_FRAME_MS : FRAME_MS)) {
       this.#time += Math.min(now - this.#last, 100) / 1000
       this.#last = now
       this.render()
