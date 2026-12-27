@@ -4,9 +4,9 @@ Skills and prompts for building web apps with care. The first group helps you bu
 
 Read them at [skills.felixs.dev](https://skills.felixs.dev), or use them in one of these ways.
 
-## Copy the prompt
+## Copy a prompt
 
-Open [skills.felixs.dev](https://skills.felixs.dev), copy the prompt of a group and paste it into the agent you use. Nothing to install.
+Open [skills.felixs.dev](https://skills.felixs.dev) and copy the prompt for one task. Or pick several, choose what your agent may do on its own, and copy them as one prompt. Nothing to install.
 
 ## Install the skills
 

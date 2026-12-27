@@ -23,12 +23,14 @@ pnpm test:e2e
 ## Where things are
 
 - `skills/<name>/SKILL.md` is a skill in the [Agent Skills](https://agentskills.io/specification) format. Longer material goes into `references/`, code to copy into `assets/`.
-- `groups/<name>.md` lists the skills of a group and holds the opening of its prompt. A skill can be in several groups.
+- `groups/<name>/<id>.md` is a prompt: one task that an agent can finish and prove. `skill` names the knowledge behind it. With `ask`, the prompt is not picked by default, and the agent explains it and waits for an answer.
+- `groups/<name>.md` lists the prompts, tracks and skills of a group in their order. A skill can be in several groups.
 - `.claude-plugin/marketplace.json` is generated. Run `pnpm skills:build` after changing a group.
 - `src/` is the website. It reads the skills and groups, so a change there shows up on every page, in `llms.txt` and in the install index.
-- `src/tools.ts` says where each tool hangs in the images in `src/assets`. A new skill needs a place on the wall.
+- `lib/compose.ts` turns the picked prompts and options into one prompt, for the website and for `<group>.md`.
+- `src/scripts/ascii/` draws the balloon, the sky and the meadow. Everything there is decoration, so it stays hidden from screen readers, and it stops with the pause button and with reduced motion.
 
-## Changing a skill
+## Changing a prompt or skill
 
 - Write down what an agent gets wrong without it. Leave out what it already knows.
 - Check every technical claim against the current docs or source, and link it in the pull request.
