@@ -6,40 +6,32 @@
 
 :root {
   --accent: #b0330c;
-  --ascii-bg: #b4dbf8;
-  --ascii-grass: #2f7f3f;
-  --ascii-leaf: #1f6f3a;
+  --ascii-grass: #3f8f4a;
+  --ascii-leaf: #2f7f45;
   --ascii-light: #ffffff;
-  --ascii-line: #3f6d8e;
-  --bg: #fffaf0;
-  --border: #e8dcc6;
-  --card: #fff;
-  --hero: linear-gradient(#74bbf4, #a8d5f8 45%, #d6ebf9 72%, var(--bg));
-  --meadow: linear-gradient(var(--bg), #cfe7f8 30%, #9ccff5);
-  --muted: #5b5648;
+  --ascii-line: #4f7f9f;
+  --bg: #dcefff;
+  --border: #a9cde8;
+  --card: #f5fbff;
+  --muted: #41607a;
   --on-accent: #fff;
-  --sky: linear-gradient(var(--bg), #cde6f9 9rem, #cde6f9 20rem, var(--bg) 44rem);
   --stripe-1: #e4532f;
   --stripe-2: #e79a1c;
   --stripe-3: #fffdf5;
   --stripe-4: #1d4f91;
-  --stripe-5: #1f7fb5;
+  --stripe-5: #2f8fc4;
   --stripe-6: #6b4a34;
-  --text: #14283d;
+  --text: #0f2a44;
   color-scheme: light;
 }
 
 :root[data-theme='dark'] {
   --accent: #ffb36b;
-  --ascii-bg: #000000;
   --ascii-grass: #5f9a62;
   --ascii-leaf: #6fae6b;
   --ascii-light: #f6edd8;
   --ascii-line: #6f7a92;
   --bg: #000;
-  --hero: none;
-  --meadow: none;
-  --sky: none;
   --border: #2a2a2e;
   --card: #070708;
   --muted: #a8a39a;
@@ -406,17 +398,11 @@
     position: relative;
   }
 
-  .hero::before,
   .hero canvas {
     height: calc(100% + 9rem);
     inset: 0;
     position: absolute;
     width: 100%;
-  }
-
-  .hero::before {
-    background: var(--hero);
-    content: '';
   }
 
   .hero canvas {
@@ -718,13 +704,8 @@
   }
 
   .build {
-    background: var(--sky);
     overflow: hidden;
     position: relative;
-  }
-
-  .build h2 span {
-    color: color-mix(in srgb, var(--text) 68%, var(--ascii-bg));
   }
 
   .build canvas {
@@ -1187,7 +1168,6 @@
   }
 
   .footer {
-    background: var(--meadow);
     overflow: hidden;
   }
 

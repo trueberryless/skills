@@ -1,5 +1,4 @@
 import { drawBalloon, mix } from './balloon.ts'
-import { drawClouds } from './clouds.ts'
 import { createRandom } from './random.ts'
 import { CELL, Screen } from './screen.ts'
 
@@ -60,31 +59,20 @@ export function startHero(canvas: HTMLCanvasElement) {
         view.put(x * cols, y * rows, char, mix(theme.light, theme.bg, twinkle))
       }
       drawShootingStar(view, time, width, height)
-      drawDisc(view, disc, time)
-      for (const { speed, sprite, x, y } of clouds) {
-        const col = ((x * (cols + 30) + time * speed) % (cols + 30)) - 15
-        const row = (y * height) / CELL.height
-        if (
-          sprite.some((line, index) => isBehindText(col, row + index) || isBehindText(col + line.length, row + index))
-        )
-          continue
-        view.print(
-          col,
-          row,
-          sprite.map((line) => line.replaceAll('_', '\u00a0')),
-          theme.line,
-        )
-        view.print(col, row, sprite, theme.line)
-      }
-    } else {
-      drawDisc(view, disc, time)
-      drawClouds(view, time, (x, y) => {
-        const [dx, dy] = [Math.max(0, x - box.right), Math.max(0, box.top - 20 - y, y - box.bottom - 20)]
-        const nearText = Math.max(0, 1 - Math.hypot(dx, dy) / 170)
-        const nearDisc = Math.max(0, 1 - Math.hypot(x - disc.x, y - disc.y) / 190)
-        return 0.52 + nearText * 0.4 + nearDisc * 0.16
-      })
-      drawBirds(view, time, isWide)
+    }
+    drawDisc(view, disc, time)
+    for (const { speed, sprite, x, y } of clouds) {
+      const col = ((x * (cols + 30) + time * speed) % (cols + 30)) - 15
+      const row = (y * height) / CELL.height
+      if (sprite.some((line, index) => isBehindText(col, row + index) || isBehindText(col + line.length, row + index)))
+        continue
+      view.print(
+        col,
+        row,
+        sprite.map((line) => line.replaceAll('_', '\u00a0')),
+        theme.line,
+      )
+      view.print(col, row, sprite, theme.isNight ? theme.line : theme.light)
     }
 
     state.flame = Math.max(0, state.flame - delta * 0.55)
@@ -183,20 +171,6 @@ export function startHero(canvas: HTMLCanvasElement) {
   })
 }
 
-function drawBirds(view: Screen, time: number, isWide: boolean) {
-  const lead = ((time * 5) % (view.cols * 1.6)) - 10
-  const row = (isWide ? 9 : 7) + Math.sin(time * 0.4) * 1.5
-  for (const [index, [x, y]] of [
-    [0, 0],
-    [-3, 1],
-    [-3, -1],
-    [-6, 2],
-    [-6, -2],
-  ].entries()) {
-    view.put(lead + x!, row + y!, Math.floor(time * 4 + index) % 3 === 0 ? '-' : 'v', view.theme.text)
-  }
-}
-
 function drawDisc(view: Screen, { radius, x: centerX, y: centerY }: Disc, time: number) {
   const { bg, isNight, light, stripes } = view.theme
   const [centerCol, centerRow] = [centerX / CELL.width, centerY / CELL.height]
@@ -207,20 +181,15 @@ function drawDisc(view: Screen, { radius, x: centerX, y: centerY }: Disc, time: 
       const distance = Math.hypot(x, y)
       if (distance > 1) continue
       if (isNight && Math.hypot(x + 0.62, y + 0.22) < 0.98) continue
-      const level = isNight ? 0.55 + x * 0.45 : 1 - distance * 0.4
+      const level = isNight ? 0.55 + x * 0.45 : 1 - distance * 0.5
       const char = '-+*o%#@'[Math.min(6, Math.floor(level * 7))]!
-      view.put(
-        centerCol + col,
-        centerRow + row,
-        char,
-        isNight ? mix(light, bg, 0.5 + level * 0.5) : mix('#ffd23c', '#f08a1c', level),
-      )
+      view.put(centerCol + col, centerRow + row, char, mix(isNight ? light : stripes[1]!, bg, 0.5 + level * 0.5))
     }
   }
   if (isNight) return
-  for (let ray = 0; ray < 14; ray++) {
-    const angle = (ray / 14) * Math.PI * 2 + time * 0.08
-    for (const reach of [1.35, 1.62, 1.9]) {
+  for (let ray = 0; ray < 12; ray++) {
+    const angle = (ray / 12) * Math.PI * 2 + time * 0.08
+    for (const reach of [1.35, 1.6]) {
       const [x, y] = [Math.cos(angle) * radius * reach, Math.sin(angle) * radius * reach]
       view.put(centerCol + x / CELL.width, centerRow + y / CELL.height, reach < 1.5 ? '*' : '.', stripes[1]!)
     }

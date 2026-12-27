@@ -130,7 +130,7 @@ function readTheme(): Theme {
   const read = (name: string) => style.getPropertyValue(`--${name}`).trim()
   return {
     accent: read('accent'),
-    bg: read('ascii-bg'),
+    bg: read('bg'),
     grass: read('ascii-grass'),
     isNight: document.documentElement.dataset.theme === 'dark',
     leaf: read('ascii-leaf'),
