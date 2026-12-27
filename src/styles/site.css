@@ -4,6 +4,12 @@
   navigation: auto;
 }
 
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 0.15s;
+}
+
 :root {
   --accent: #b0330c;
   --ascii-grass: #3f8f4a;
@@ -77,7 +83,8 @@
     flex: 1;
   }
 
-  main:focus {
+  main:focus,
+  h2:focus {
     outline: none;
   }
 
@@ -229,6 +236,7 @@
   }
 
   .header {
+    view-transition-name: header;
     border-bottom: 1px solid transparent;
     padding-top: env(safe-area-inset-top);
     position: fixed;

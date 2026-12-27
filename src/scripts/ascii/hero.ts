@@ -1,3 +1,4 @@
+import { fade } from '../fade.ts'
 import { drawBalloon, mix } from './balloon.ts'
 import { createRandom } from './random.ts'
 import { CELL, Screen } from './screen.ts'
@@ -167,7 +168,7 @@ export function startHero(canvas: HTMLCanvasElement) {
     typed = `${typed}${key.toLowerCase()}`.slice(-SECRET.length)
     if (typed !== SECRET) return
     state.fleet = FLEET_SECONDS
-    window.scrollTo({ behavior: screen.isStill ? 'instant' : 'smooth', top: 0 })
+    void fade(() => window.scrollTo(0, 0))
   })
 }
 

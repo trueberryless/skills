@@ -1,4 +1,5 @@
 import './header.ts'
+import './jump.ts'
 import './theme.ts'
 import './copy.ts'
 import './builder.ts'

@@ -1,16 +1,14 @@
+import { fade } from './fade.ts'
 import { announce } from './status.ts'
 import { readValue, writeValue } from './storage.ts'
 
 const root = document.documentElement
-const isCalm = window.matchMedia('(prefers-reduced-motion: reduce)')
 
 document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
   const theme = root.dataset.theme === 'dark' ? 'light' : 'dark'
-  const update = () => {
+  void fade(() => {
     root.dataset.theme = theme
-  }
-  if (isCalm.matches || !document.startViewTransition) update()
-  else document.startViewTransition(update)
+  })
   writeValue('theme', theme)
   announce(theme === 'dark' ? 'Night' : 'Day')
 })

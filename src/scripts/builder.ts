@@ -2,6 +2,7 @@ import { composeMegaPrompt, DEFAULT_OPTIONS } from '../../lib/compose.ts'
 import type { Options, Task } from '../../lib/compose.ts'
 import { startSky } from './ascii/sky.ts'
 import { copyText, showCopied } from './copy.ts'
+import { fade } from './fade.ts'
 import { readPicks, writePicks } from './picks.ts'
 import { announce } from './status.ts'
 
@@ -105,8 +106,10 @@ function startBuilder(root: HTMLElement) {
   for (const link of root.querySelectorAll<HTMLElement>('[data-topic]')) {
     link.addEventListener('click', (event) => {
       event.preventDefault()
-      showTopic(link.dataset.topic!)
-      document.querySelector('#prompts')?.scrollIntoView()
+      void fade(() => {
+        showTopic(link.dataset.topic!)
+        document.querySelector('#prompts')?.scrollIntoView()
+      })
     })
   }
   const topic = new URLSearchParams(window.location.search).get('topic')

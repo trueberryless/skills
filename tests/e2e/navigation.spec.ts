@@ -69,3 +69,52 @@ test('the header is solid when people ask for less transparency', async ({ page 
   await expect.poll(getAlpha).toBe(255)
   await expect(page.locator('.header')).toHaveCSS('backdrop-filter', 'none')
 })
+
+for (const [motion, isFading] of [
+  ['no-preference', true],
+  ['reduce', false],
+] as const) {
+  test(`every way to navigate ${isFading ? 'fades' : 'is instant'} with motion set to ${motion}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: motion })
+    await page.addInitScript(() => {
+      const start = document.startViewTransition.bind(document)
+      const state = window as unknown as { fades: number }
+      state.fades = 0
+      document.startViewTransition = (update) => {
+        state.fades++
+        return start(update)
+      }
+      window.addEventListener('pagereveal', ({ viewTransition }) => {
+        if (viewTransition) state.fades++
+      })
+    })
+    const takeFades = () =>
+      page.evaluate(async () => {
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+        const state = window as unknown as { fades: number }
+        const { fades } = state
+        state.fades = 0
+        return fades
+      })
+    const expected = isFading ? 1 : 0
+    const main = page.getByRole('navigation', { name: 'Main' })
+
+    await page.goto('/')
+    await takeFades()
+    await main.getByRole('link', { name: 'Prompts' }).click()
+    await expect.poll(() => getTop(page, 'prompts')).toBe(GAP)
+    expect(await takeFades(), 'to a section').toBe(expected)
+
+    await page.goBack()
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+    expect(await takeFades(), 'back').toBe(expected)
+
+    await main.getByRole('link', { name: 'Skills' }).click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Skills')
+    expect(await takeFades(), 'to a page').toBe(expected)
+
+    await main.getByRole('link', { name: 'Prompts' }).click()
+    await expect.poll(() => getTop(page, 'prompts')).toBe(GAP)
+    expect(await takeFades(), 'to a section of another page').toBe(expected)
+  })
+}
