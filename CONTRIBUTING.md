@@ -28,7 +28,7 @@ pnpm test:e2e
 - `.claude-plugin/marketplace.json` is generated. Run `pnpm skills:build` after changing a group.
 - `src/` is the website. It reads the skills and groups, so a change there shows up on every page, in `llms.txt` and in the install index.
 - `lib/compose.ts` turns the picked prompts and options into one prompt, for the website and for `<group>.md`.
-- `src/scripts/ascii/` draws the balloon, the sky and the meadow. Everything there is decoration, so it stays hidden from screen readers, and it stops with the pause button and with reduced motion.
+- `src/scripts/ascii/` draws the balloon, the sky and the meadow. Everything there is decoration, so it stays hidden from screen readers, and it stands still with reduced motion.
 
 ## Changing a prompt or skill
 
