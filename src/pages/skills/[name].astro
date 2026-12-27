@@ -1,70 +1,81 @@
 ---
+import { Copy } from '@lucide/astro'
 import type { GetStaticPaths } from 'astro'
 import { getEntry, render } from 'astro:content'
 
-import CopyButton from '../../components/CopyButton.astro'
-import ToolCard from '../../components/ToolCard.astro'
-import { REPOSITORY, skills } from '../../data.ts'
+import { REPOSITORY, skills, tasks } from '../../data.ts'
 import Page from '../../layouts/Page.astro'
 
 export const getStaticPaths = (() =>
-  skills.map((skill, index) => ({
-    params: { name: skill.name },
-    props: { next: skills[(index + 1) % skills.length]!, skill },
-  }))) satisfies GetStaticPaths
+  skills.map((skill) => ({ params: { name: skill.name }, props: { skill } }))) satisfies GetStaticPaths
 
-const { next, skill } = Astro.props
-const { files, name, summary, title } = skill
+const { files, name, summary, title } = Astro.props.skill
 const entry = await getEntry('pages', `skills/${name}`)
-const { Content, headings } = await render(entry!)
-const sections = headings.filter(({ depth }) => depth === 2)
+const { Content } = await render(entry!)
+const prompts = tasks.filter(({ skill }) => skill === name)
 ---
 
 <Page description={summary} markdown={`/skills/${name}.md`} title={`${title}, a skill for coding agents`}>
-  <article class="article">
+  <div class="container detail">
     <header>
-      <ToolCard tool={name} />
+      <p class="mono">skills / {name}</p>
       <h1>{title}</h1>
-      <p class="lead">{summary}</p>
+      <p class="lede">{summary}</p>
       <div class="actions">
-        <CopyButton isMain label="Copy this skill" takes={[name]} url={`/skills/${name}.md`} />
+        <button class="button main" data-copy-url={`/skills/${name}.md`} type="button">
+          <Copy aria-hidden="true" size={18} />
+          <span class="swap">
+            <span>Copy this skill</span>
+            <span aria-hidden="true">Copied</span>
+          </span>
+        </button>
         <a class="button" href={`/skills/${name}.md`}>
-          Open as Markdown
+          Open as text
         </a>
       </div>
     </header>
-    <div class="prose">
-      <Content />
+    <div class="detail-body">
+      <article class="prose">
+        <Content />
+      </article>
+      <aside>
+        <h2>All skills</h2>
+        <ul class="links">
+          {skills.map((skill) => (
+            <li>
+              <a aria-current={skill.name === name ? 'page' : undefined} href={`/skills/${skill.name}`}>
+                {skill.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <h2>Prompts that use it</h2>
+        <ul class="links">
+          {prompts.map((task) => (
+            <li>
+              <a href={`/prompts/${task.id}`}>{task.title}</a>
+            </li>
+          ))}
+        </ul>
+        {files.length > 0 && (
+          <>
+            <h2>Files</h2>
+            <ul class="links">
+              {files.map((file) => (
+                <li>
+                  <a href={`/files/${name}/${file}`}>
+                    <code>{file}</code>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        <p>
+          Something wrong or missing here?
+          <a href={`${REPOSITORY}/edit/main/skills/${name}/SKILL.md`}>Edit this skill</a>.
+        </p>
+      </aside>
     </div>
-    <nav aria-labelledby="outline" class="outline">
-      <h2 id="outline">On this page</h2>
-      <ul>
-        {sections.map(({ slug, text }) => (
-          <li>
-            <a href={`#${slug}`}>{text}</a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-    <footer>
-      {files.length > 0 && (
-        <>
-          <h2>Files of this skill</h2>
-          <ul>
-            {files.map((file) => (
-              <li>
-                <a href={`/files/${name}/${file}`}>
-                  <code>{file}</code>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      <p>
-        Next on the wall: <a href={`/skills/${next.name}`}>{next.title}</a>. Something wrong or missing here?
-        <a href={`${REPOSITORY}/edit/main/skills/${name}/SKILL.md`}>Edit this skill</a>.
-      </p>
-    </footer>
-  </article>
+  </div>
 </Page>

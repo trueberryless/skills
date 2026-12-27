@@ -1,11 +1,23 @@
 ---
-import CopyButton from '../components/CopyButton.astro'
-import ToolCard from '../components/ToolCard.astro'
-import Wall from '../components/Wall.astro'
-import { group, REPOSITORY, skills } from '../data.ts'
+import { ArrowDown, Copy } from '@lucide/astro'
+
+import { DEFAULT_OPTIONS, isRecommended } from '../../lib/compose.ts'
+import PromptCard from '../components/PromptCard.astro'
+import { group, REPOSITORY, tasks } from '../data.ts'
 import Page from '../layouts/Page.astro'
 
-const names = skills.map(({ name }) => name)
+const picked = tasks.filter((task) => isRecommended(task, DEFAULT_OPTIONS.isNew)).length
+const filters = group.tracks.map(({ id, title }) => ({
+  count: tasks.filter(({ track }) => track === id).length,
+  id,
+  title,
+}))
+const options = [
+  { hint: 'You see what is coming and can change it.', label: 'Show me a plan first', name: 'plans' },
+  { hint: 'You get a list of those decisions at the end.', label: 'Decide small things alone', name: 'decides' },
+  { hint: 'Otherwise it asks you each time.', label: 'Add packages when useful', name: 'packages' },
+  { hint: 'Otherwise the changes wait for you.', label: 'Commit after each task', name: 'commits' },
+] as const
 const commands = [
   { label: 'For most agents', lines: ['npx skills add trueberryless/skills'] },
   {
@@ -16,55 +28,149 @@ const commands = [
 ---
 
 <Page
-  description="Prompts and skills that help your coding agent build a web app where people sign in with their own account and keep their own data."
+  description={`${tasks.length} prompts for your coding agent. Pick the ones you need and build a web app where people sign in with an account they already have.`}
   markdown="/llms.txt"
-  title="Tools for your next web app"
+  title="Build the app you keep thinking about"
 >
   <section class="hero">
-    <h1>Tools for your next web app</h1>
-    <p>
-      Prompts and skills for your coding agent. This set helps you build an app on ATproto, where people sign in with an
-      account they already have and keep their own data.
-    </p>
-    <div class="actions">
-      <CopyButton isMain label="Copy the whole prompt" takes={names} url={`/${group.name}.md`} />
-      <a class="button" href="#install">
-        Install the skills
-      </a>
+    <canvas aria-hidden="true" id="balloon"></canvas>
+    <div class="container">
+      <div class="hero-text">
+        <p class="mono" id="greeting">
+          hello, nice to see you
+        </p>
+        <h1>
+          Build the app <em>you keep thinking about.</em>
+        </h1>
+        <p class="lede">
+          {tasks.length} prompts for your coding agent. Together they make a web app where people sign in with an
+          account they already have, and keep what is theirs.
+        </p>
+        <div class="actions">
+          <a class="button main" href="#prompts">
+            Pick what you need <ArrowDown aria-hidden="true" size={18} />
+          </a>
+          <button class="button" data-copy-url={`/${group.name}.md`} type="button">
+            <Copy aria-hidden="true" size={16} />
+            <span class="swap">
+              <span>Copy the recommended {picked}</span>
+              <span aria-hidden="true">Copied</span>
+            </span>
+          </button>
+        </div>
+      </div>
     </div>
+    <button aria-hidden="true" class="balloon-button" data-balloon tabindex="-1" type="button"></button>
+    <button class="pause" data-pause type="button">
+      pause
+    </button>
   </section>
 
-  <Wall />
-  <p class="borrowed-note" data-note>
-    <span>Take what you need. A tool copies its skill, a label opens it.</span>
-    <button class="link" hidden type="button">
-      Put everything back
-    </button>
-  </p>
-
-  <section class="section">
-    <h2>What each tool does</h2>
-    <ul class="skills">
-      {skills.map(({ name, summary, title }) => (
-        <li>
-          <ToolCard tool={name} />
-          <div class="skill">
-            <h3>
-              <a href={`/skills/${name}`}>{title}</a>
-            </h3>
-            <p>{summary}</p>
-            <CopyButton label="Copy" name={`Copy ${title}`} takes={[name]} url={`/skills/${name}.md`} />
-          </div>
-        </li>
+  <section class="container section" id="prompts">
+    <h2>
+      {tasks.length} small jobs. <span>One app at the end.</span>
+    </h2>
+    <p class="lede">
+      Copy a single one, or pick a few and take them as one prompt. The ones marked "ask first" are yours to switch on.
+      Your agent explains them and waits for your answer.
+    </p>
+    <div aria-label="Filter the prompts" class="filters" role="group">
+      <button aria-pressed="true" data-filter="all" type="button">
+        All <span>{tasks.length}</span>
+      </button>
+      {filters.map(({ count, id, title }) => (
+        <button aria-pressed="false" data-filter={id} type="button">
+          {title} <span>{count}</span>
+        </button>
+      ))}
+    </div>
+    <ul class="cards">
+      {tasks.map((task) => (
+        <PromptCard hasPick task={task} />
       ))}
     </ul>
   </section>
 
-  <section class="section" id="install">
-    <h2>Install the skills</h2>
-    <p>
-      The prompt is enough to start. Installed skills stay in your project, and your agent picks the one it needs for
-      the work at hand.
+  <section class="build" id="build">
+    <canvas aria-hidden="true" id="sky"></canvas>
+    <div class="container">
+      <p class="mono">one balloon for each task</p>
+      <h2>
+        Your prompt, <span>ready when you are.</span>
+      </h2>
+      <div class="builder">
+        <form id="options">
+          <fieldset>
+            <legend>Where do you start?</legend>
+            <div class="segments">
+              <label>
+                <input checked name="start" type="radio" value="new" />
+                <span>New app</span>
+              </label>
+              <label>
+                <input name="start" type="radio" value="existing" />
+                <span>App I already have</span>
+              </label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Which tasks?</legend>
+            <div class="presets">
+              <button class="button small" data-preset="recommended" type="button">
+                Recommended
+              </button>
+              <button class="button small" data-preset="all" type="button">
+                All {tasks.length}
+              </button>
+              <button class="button small" data-preset="none" type="button">
+                None
+              </button>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>What may your agent do?</legend>
+            {options.map(({ hint, label, name }) => (
+              <label class="option">
+                <input checked={DEFAULT_OPTIONS[name]} name={name} type="checkbox" />
+                <span>
+                  {label}
+                  <small>{hint}</small>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+          <p class="note">It never pushes, deploys or publishes on its own. That is written into every prompt.</p>
+        </form>
+        <div class="window">
+          <div class="window-bar">
+            <span>mega-prompt.md</span>
+            <span id="words"></span>
+          </div>
+          <pre aria-label="Your prompt" id="preview" role="region" tabindex="0">Loading your prompt.</pre>
+          <div class="window-actions">
+            <button class="button main" data-copy-mega type="button">
+              <Copy aria-hidden="true" size={18} />
+              <span class="swap">
+                <span>
+                  Copy <span data-count>{picked}</span> tasks as one prompt
+                </span>
+                <span aria-hidden="true">Off you go!</span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container section" id="install">
+    <h2>
+      Or keep it around. <span>Install the skills.</span>
+    </h2>
+    <p class="lede">
+      A prompt is one job. The skills are the knowledge behind them. Installed in your project, your agent opens the
+      right one by itself. You can also <a href="/skills/atproto-app">read them here</a> or on
+      <a href={`${REPOSITORY}/tree/main/skills`}>GitHub</a>.
     </p>
     <div class="commands">
       {commands.map(({ label, lines }) => (
@@ -73,15 +179,34 @@ const commands = [
           {lines.map((line) => (
             <div class="command">
               <code>{line}</code>
-              <CopyButton isIconOnly label="Copy" name={`Copy ${line}`} text={line} />
+              <button aria-label={`Copy ${line}`} class="button small" data-copy={line} type="button">
+                <span class="swap">
+                  <span>Copy</span>
+                  <span aria-hidden="true">Copied</span>
+                </span>
+              </button>
             </div>
           ))}
         </div>
       ))}
     </div>
-    <p>
-      The files are on <a href={`${REPOSITORY}/tree/main/skills`}>GitHub</a>, in case you want to read them first or
-      change them to your taste.
-    </p>
   </section>
+
+  <div class="tray" id="tray">
+    <p>
+      <strong>
+        <span data-count>{picked}</span> of {tasks.length}
+      </strong>{' '}
+      picked
+    </p>
+    <a class="button small" href="#build">
+      Review
+    </a>
+    <button class="button small main" data-copy-mega type="button">
+      <span class="swap">
+        <span>Copy as one prompt</span>
+        <span aria-hidden="true">Off you go!</span>
+      </span>
+    </button>
+  </div>
 </Page>

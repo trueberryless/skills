@@ -3,17 +3,16 @@ import Page from '../layouts/Page.astro'
 ---
 
 <Page description="What this website stores and who can see it." title="Privacy">
-  <article class="article">
+  <div class="container detail">
     <header>
       <h1>Privacy</h1>
-      <p class="lead">You can read and copy everything here without telling me who you are.</p>
+      <p class="lede">You can read and copy everything here without telling me who you are.</p>
     </header>
-    <div class="prose">
+    <article class="prose">
       <h2>What your browser keeps</h2>
       <p>
-        If you switch between light and dark, your browser remembers it. It also remembers which tools you took from the
-        wall, until you close the tab. Both stay in your browser and are never sent to me. The only cookie is the one
-        next to the mug.
+        Your browser remembers whether you like day or night, whether you paused the animations, and which prompts and
+        options you picked. That stays in your browser and is never sent to me. There are no cookies.
       </p>
       <h2>Who sees your visit</h2>
       <p>
@@ -30,6 +29,6 @@ import Page from '../layouts/Page.astro'
       <p>
         If you have a question, <a href="https://github.com/trueberryless/skills/issues">open an issue on GitHub</a>.
       </p>
-    </div>
-  </article>
+    </article>
+  </div>
 </Page>

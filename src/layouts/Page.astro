@@ -1,10 +1,13 @@
 ---
-import '@fontsource-variable/inter'
+import '@fontsource-variable/geist'
+import '@fontsource-variable/geist-mono'
 
-import '../styles/base.css'
-import '../styles/wall.css'
-import Icon from '../components/Icon.astro'
-import { group, REPOSITORY, SITE } from '../data.ts'
+import '../styles/site.css'
+import { Moon, Sun } from '@lucide/astro'
+
+import Footer from '../components/Footer.astro'
+import Logo from '../components/Logo.astro'
+import { REPOSITORY, SITE } from '../data.ts'
 
 interface Props {
   description: string
@@ -15,7 +18,7 @@ interface Props {
 
 const { description, isHidden, markdown, title } = Astro.props
 const path = Astro.url.pathname.replace(/(?:\/index)?(?:\.html)?$/, '') || '/'
-const url = `${SITE}${path === '/' ? '/' : path}`
+const url = `${SITE}${path}`
 ---
 
 <!doctype html>
@@ -37,7 +40,7 @@ const url = `${SITE}${path === '/' ? '/' : path}`
     <meta content="1200" property="og:image:width" />
     <meta content="630" property="og:image:height" />
     <meta
-      content="A pegboard with colorful tools and the words: Tools for your next web app."
+      content="A striped hot-air balloon made of letters in a night sky, next to the words: Build the app you keep thinking about."
       property="og:image:alt"
     />
     <meta content="summary_large_image" name="twitter:card" />
@@ -52,39 +55,29 @@ const url = `${SITE}${path === '/' ? '/' : path}`
     <header class="header">
       <div class="container">
         <a class="brand" href="/" aria-current={path === '/' ? 'page' : undefined}>
-          <img alt="" height="24" src="/favicon.svg" width="24" />
+          <Logo />
           skills
         </a>
         <nav aria-label="Main">
-          <a href={`/${group.name}`} aria-current={path === `/${group.name}` ? 'page' : undefined}>
-            Prompt
+          <a href="/#prompts">Prompts</a>
+          <a class="wide-only" href="/#install">
+            Install
           </a>
           <a href={REPOSITORY}>GitHub</a>
         </nav>
-        <button aria-label="Switch between light and dark" class="button square" data-theme-toggle type="button">
-          <Icon name="lamp" />
+        <button aria-label="Switch between day and night" class="icon-button" data-theme-toggle type="button">
+          <Sun aria-hidden="true" class="sun" size={18} />
+          <Moon aria-hidden="true" class="moon" size={18} />
         </button>
       </div>
     </header>
-    <main class="container" id="content" tabindex="-1">
+    <main id="content" tabindex="-1">
       <slot />
     </main>
-    <footer class="footer">
-      <div class="container">
-        <p data-hours>Everything here is free to take.</p>
-        <nav aria-label="More">
-          <a href="/llms.txt">llms.txt</a>
-          <a href="/privacy">Privacy</a>
-          <a href="https://felixs.dev">felixs.dev</a>
-          <a href="https://www.netlify.com">Deployed on Netlify</a>
-        </nav>
-      </div>
-    </footer>
+    <Footer />
     <p class="sr-only" id="status" role="status"></p>
     <script>
-      import '../scripts/copy.ts'
-      import '../scripts/theme.ts'
-      import '../scripts/wall.ts'
+      import '../scripts/main.ts'
     </script>
   </body>
 </html>

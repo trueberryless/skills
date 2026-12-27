@@ -1,0 +1,54 @@
+---
+import type { Task } from '../../lib/compose.ts'
+import { DEFAULT_OPTIONS, isRecommended } from '../../lib/compose.ts'
+import { getTrack } from '../data.ts'
+import TrackIcon from './TrackIcon.astro'
+
+interface Props {
+  hasPick?: boolean
+  task: Task
+}
+
+const { hasPick, task } = Astro.props
+const { ask, effort, id, result, summary, title, track } = task
+const presets = [true, false].filter((isNew) => isRecommended(task, isNew)).map((isNew) => (isNew ? 'new' : 'existing'))
+---
+
+<li class="card" data-track={track}>
+  <div class="card-meta">
+    <span class="track">
+      <TrackIcon icon={getTrack(task).icon} />
+      {getTrack(task).title}
+    </span>
+    {ask && <span class="pill ask">ask first</span>}
+    <span class="pill">
+      <span class="sr-only">Effort: </span>
+      {effort}
+    </span>
+  </div>
+  <h3>
+    <a href={`/prompts/${id}`}>{title}</a>
+  </h3>
+  <p class="result">{result}</p>
+  <p class="summary">{summary}</p>
+  <div class="card-actions">
+    <button aria-label={`Copy: ${title}`} class="button small" data-copy-url={`/prompts/${id}.md`} type="button">
+      <span class="swap">
+        <span>Copy</span>
+        <span aria-hidden="true">Copied</span>
+      </span>
+    </button>
+    {hasPick && (
+      <label class="pick">
+        <input
+          aria-label={`Pick: ${title}`}
+          checked={isRecommended(task, DEFAULT_OPTIONS.isNew)}
+          data-pick={presets.join(' ')}
+          type="checkbox"
+          value={id}
+        />
+        <span aria-hidden="true" class="pick-text" />
+      </label>
+    )}
+  </div>
+</li>

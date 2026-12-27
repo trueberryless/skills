@@ -29,7 +29,9 @@
     "typecheck": "astro check && tsc --noEmit"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/geist": "^6.0.1",
+    "@fontsource-variable/geist-mono": "^6.0.1",
+    "@lucide/astro": "^1.96.0",
     "astro": "^7.5.3",
     "fflate": "^0.8.2"
   },

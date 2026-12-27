@@ -1,0 +1,107 @@
+---
+import { ArrowUpRight, Copy } from '@lucide/astro'
+import type { GetStaticPaths } from 'astro'
+
+import { composeTask, DEFAULT_OPTIONS, isRecommended } from '../../../lib/compose.ts'
+import PromptCard from '../../components/PromptCard.astro'
+import TrackIcon from '../../components/TrackIcon.astro'
+import { collection, getTrack, SITE, tasks } from '../../data.ts'
+import Page from '../../layouts/Page.astro'
+
+export const getStaticPaths = (() =>
+  tasks.map((task, index) => ({ params: { id: task.id }, props: { index, task } }))) satisfies GetStaticPaths
+
+const { index, task } = Astro.props
+const { ask, effort, id, result, skill, sources, summary, title } = task
+const track = getTrack(task)
+const next = [1, 2, 3].map((step) => tasks[(index + step) % tasks.length]!)
+const recommended = tasks.filter((entry) => isRecommended(entry, DEFAULT_OPTIONS.isNew)).map((entry) => entry.id)
+---
+
+<Page description={`${result}. ${summary}`} markdown={`/prompts/${id}.md`} title={title}>
+  <div class="container detail">
+    <header>
+      <p class="mono">
+        <a href="/#prompts">all prompts</a> / {track.title.toLowerCase()} / {index + 1} of {tasks.length}
+      </p>
+      <h1>{title}</h1>
+      <p class="result">{result}</p>
+      <p class="lede">{summary}</p>
+      <div class="actions">
+        <button class="button main" data-copy-url={`/prompts/${id}.md`} type="button">
+          <Copy aria-hidden="true" size={18} />
+          <span class="swap">
+            <span>Copy this prompt</span>
+            <span aria-hidden="true">Copied</span>
+          </span>
+        </button>
+        <button
+          aria-pressed="false"
+          class="button"
+          data-add={id}
+          data-recommended={recommended.join(' ')}
+          type="button"
+        >
+          <span>Add to your prompt</span>
+        </button>
+      </div>
+    </header>
+    <div class="detail-body">
+      <div class="window">
+        <div class="window-bar">
+          <span>{id}.md</span>
+          <a href={`/prompts/${id}.md`}>open as text</a>
+        </div>
+        <pre aria-label="The prompt" role="region" tabindex="0">{composeTask(task, SITE)}</pre>
+      </div>
+      <aside>
+        {ask && (
+          <div class="ask-note">
+            <h2>Ask first</h2>
+            <p>{ask} Your agent explains it and waits for your answer.</p>
+          </div>
+        )}
+        <h2>About</h2>
+        <dl>
+          <div>
+            <dt>Part of</dt>
+            <dd class="track">
+              <TrackIcon icon={track.icon} />
+              {track.title}
+            </dd>
+          </div>
+          <div>
+            <dt>Effort</dt>
+            <dd>{effort}</dd>
+          </div>
+          <div>
+            <dt>Good for</dt>
+            <dd>{task.fits.length > 1 ? 'any app' : `${task.fits[0]} apps`}</dd>
+          </div>
+        </dl>
+        <h2>Read more</h2>
+        <ul class="links">
+          <li>
+            <a href={`/skills/${skill}`}>The {collection.skills.get(skill)!.title.toLowerCase()} skill</a>
+          </li>
+          {sources
+            .filter(({ url }) => !url.startsWith(SITE))
+            .map(({ label, url }) => (
+              <li>
+                <a href={url}>
+                  {label}
+                  <ArrowUpRight aria-hidden="true" size={16} />
+                </a>
+              </li>
+            ))}
+        </ul>
+      </aside>
+    </div>
+    <h2 class="next">Next up</h2>
+    <ul class="cards">
+      {next.map((entry) => (
+        <PromptCard task={entry} />
+      ))}
+    </ul>
+  </div>
+</Page>

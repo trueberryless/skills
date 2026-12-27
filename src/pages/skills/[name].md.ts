@@ -1,6 +1,6 @@
 import type { APIRoute, GetStaticPaths } from 'astro'
 
-import { createSkillText } from '../../../lib/prompt.ts'
+import { createSkillText } from '../../../lib/markdown.ts'
 import { collection, createTextResponse, SITE } from '../../data.ts'
 
 export const getStaticPaths = (() =>

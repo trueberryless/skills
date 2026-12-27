@@ -5,7 +5,7 @@ import { collection, createTextResponse, SITE } from '../data.ts'
 export const GET: APIRoute = () => {
   const paths = [
     '/',
-    ...collection.groups.map(({ name }) => `/${name}`),
+    ...[...collection.tasks.keys()].map((id) => `/prompts/${id}`),
     ...[...collection.skills.keys()].map((name) => `/skills/${name}`),
     '/privacy',
   ]

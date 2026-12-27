@@ -1,0 +1,58 @@
+---
+import { REPOSITORY } from '../data.ts'
+import Logo from './Logo.astro'
+---
+
+<footer class="footer">
+  <div class="container footer-top">
+    <div class="footer-brand">
+      <a class="brand" href="/">
+        <Logo size={28} />
+        skills
+      </a>
+      <p>Everything here is free to take, change and pass on.</p>
+    </div>
+    <nav aria-label="Footer">
+      <ul>
+        <li>
+          <a href="/#prompts">Prompts</a>
+        </li>
+        <li>
+          <a href="/#install">Install</a>
+        </li>
+        <li>
+          <a href={`${REPOSITORY}/issues`}>Suggest something</a>
+        </li>
+      </ul>
+      <ul>
+        <li>
+          <a href="/llms.txt">llms.txt</a>
+        </li>
+        <li>
+          <a href={REPOSITORY}>GitHub</a>
+        </li>
+        <li>
+          <a href="/privacy">Privacy</a>
+        </li>
+      </ul>
+      <ul>
+        <li>
+          <a href="https://felixs.dev">felixs.dev</a>
+        </li>
+        <li>
+          <a href="https://skytick.dev">skytick.dev</a>
+        </li>
+        <li>
+          <a href="https://www.netlify.com">Deployed on Netlify</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+  <div class="meadow">
+    <canvas aria-hidden="true" id="meadow"></canvas>
+    <button aria-label="Pet the cat" id="cat" type="button"></button>
+    <button class="pause" data-pause type="button">
+      pause
+    </button>
+  </div>
+</footer>

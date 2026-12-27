@@ -1,15 +1,24 @@
 ---
-import ToolCard from '../components/ToolCard.astro'
 import Page from '../layouts/Page.astro'
+
+const art = String.raw`
+        .-"""-.
+       /  | |  \
+      |   | |   |
+       \  | |  /
+        '. | .'
+          \|/
+          [_]      ?
+`
 ---
 
 <Page description="This page doesn't exist." isHidden title="Page not found">
-  <section class="missing">
-    <ToolCard isBorrowed tool="atproto-sign-in" />
-    <h1>Someone borrowed this one</h1>
-    <p>There is no page at this address. The other tools are still on the wall.</p>
+  <section class="container missing">
+    <pre aria-hidden="true">{art}</pre>
+    <h1>This one drifted off</h1>
+    <p class="lede">There is no page at this address. The rest is still where you left it.</p>
     <a class="button main" href="/">
-      Back to the wall
+      Back to the start
     </a>
   </section>
 </Page>
