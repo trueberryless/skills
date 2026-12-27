@@ -9,6 +9,7 @@ const PATHS = [
   '/privacy',
   '/prompts/merge-edits',
   '/prompts/private-by-default',
+  '/skills',
   '/skills/atproto-app',
   '/skills/atproto-data',
   '/skills/atproto-sign-in',
