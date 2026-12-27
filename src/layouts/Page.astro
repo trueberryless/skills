@@ -1,0 +1,90 @@
+---
+import '@fontsource-variable/inter'
+
+import '../styles/base.css'
+import '../styles/wall.css'
+import Icon from '../components/Icon.astro'
+import { group, REPOSITORY, SITE } from '../data.ts'
+
+interface Props {
+  description: string
+  isHidden?: boolean
+  markdown?: string
+  title: string
+}
+
+const { description, isHidden, markdown, title } = Astro.props
+const path = Astro.url.pathname.replace(/(?:\/index)?(?:\.html)?$/, '') || '/'
+const url = `${SITE}${path === '/' ? '/' : path}`
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport" />
+    <title>{title}</title>
+    <meta content={description} name="description" />
+    <meta content="light dark" name="color-scheme" />
+    {isHidden ? <meta content="noindex" name="robots" /> : <link href={url} rel="canonical" />}
+    {markdown && <link href={markdown} rel="alternate" type="text/markdown" />}
+    <meta content="website" property="og:type" />
+    <meta content="skills.felixs.dev" property="og:site_name" />
+    <meta content={title} property="og:title" />
+    <meta content={description} property="og:description" />
+    <meta content={url} property="og:url" />
+    <meta content={`${SITE}/og.png`} property="og:image" />
+    <meta content="1200" property="og:image:width" />
+    <meta content="630" property="og:image:height" />
+    <meta
+      content="A pegboard with colorful tools and the words: Tools for your next web app."
+      property="og:image:alt"
+    />
+    <meta content="summary_large_image" name="twitter:card" />
+    <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
+    <link href="/apple-touch-icon.png" rel="apple-touch-icon" />
+    <script is:inline src="/start.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#content">
+      Skip to the content
+    </a>
+    <header class="header">
+      <div class="container">
+        <a class="brand" href="/" aria-current={path === '/' ? 'page' : undefined}>
+          <img alt="" height="24" src="/favicon.svg" width="24" />
+          skills
+        </a>
+        <nav aria-label="Main">
+          <a href={`/${group.name}`} aria-current={path === `/${group.name}` ? 'page' : undefined}>
+            Prompt
+          </a>
+          <a href={REPOSITORY}>GitHub</a>
+        </nav>
+        <button aria-label="Switch between light and dark" class="button square" data-theme-toggle type="button">
+          <Icon name="lamp" />
+        </button>
+      </div>
+    </header>
+    <main class="container" id="content" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="footer">
+      <div class="container">
+        <p data-hours>Everything here is free to take.</p>
+        <nav aria-label="More">
+          <a href="/llms.txt">llms.txt</a>
+          <a href="/privacy">Privacy</a>
+          <a href="https://felixs.dev">felixs.dev</a>
+          <a href="https://www.netlify.com">Deployed on Netlify</a>
+        </nav>
+      </div>
+    </footer>
+    <p class="sr-only" id="status" role="status"></p>
+    <script>
+      import '../scripts/copy.ts'
+      import '../scripts/theme.ts'
+      import '../scripts/wall.ts'
+    </script>
+  </body>
+</html>

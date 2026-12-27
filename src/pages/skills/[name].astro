@@ -1,0 +1,70 @@
+---
+import type { GetStaticPaths } from 'astro'
+import { getEntry, render } from 'astro:content'
+
+import CopyButton from '../../components/CopyButton.astro'
+import ToolCard from '../../components/ToolCard.astro'
+import { REPOSITORY, skills } from '../../data.ts'
+import Page from '../../layouts/Page.astro'
+
+export const getStaticPaths = (() =>
+  skills.map((skill, index) => ({
+    params: { name: skill.name },
+    props: { next: skills[(index + 1) % skills.length]!, skill },
+  }))) satisfies GetStaticPaths
+
+const { next, skill } = Astro.props
+const { files, name, summary, title } = skill
+const entry = await getEntry('pages', `skills/${name}`)
+const { Content, headings } = await render(entry!)
+const sections = headings.filter(({ depth }) => depth === 2)
+---
+
+<Page description={summary} markdown={`/skills/${name}.md`} title={`${title}, a skill for coding agents`}>
+  <article class="article">
+    <header>
+      <ToolCard tool={name} />
+      <h1>{title}</h1>
+      <p class="lead">{summary}</p>
+      <div class="actions">
+        <CopyButton isMain label="Copy this skill" takes={[name]} url={`/skills/${name}.md`} />
+        <a class="button" href={`/skills/${name}.md`}>
+          Open as Markdown
+        </a>
+      </div>
+    </header>
+    <div class="prose">
+      <Content />
+    </div>
+    <nav aria-labelledby="outline" class="outline">
+      <h2 id="outline">On this page</h2>
+      <ul>
+        {sections.map(({ slug, text }) => (
+          <li>
+            <a href={`#${slug}`}>{text}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <footer>
+      {files.length > 0 && (
+        <>
+          <h2>Files of this skill</h2>
+          <ul>
+            {files.map((file) => (
+              <li>
+                <a href={`/skills/${name}/${file}`}>
+                  <code>{file}</code>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <p>
+        Next on the wall: <a href={`/skills/${next.name}`}>{next.title}</a>. Something wrong or missing here?
+        <a href={`${REPOSITORY}/edit/main/skills/${name}/SKILL.md`}>Edit this skill</a>.
+      </p>
+    </footer>
+  </article>
+</Page>

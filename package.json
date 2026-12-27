@@ -14,17 +14,29 @@
   "author": "trueberryless <trueberryless@gmail.com> (https://felixs.dev)",
   "type": "module",
   "scripts": {
+    "build": "astro build",
     "check:all": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm knip && pnpm skills:check && pnpm test",
+    "dev": "astro dev --host 127.0.0.1",
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
     "knip": "knip",
     "lint": "oxlint",
+    "preview": "astro preview --host 127.0.0.1",
     "skills:build": "node scripts/build-marketplace.ts",
     "skills:check": "node scripts/build-marketplace.ts --check",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "test:e2e": "pnpm build && playwright test",
+    "typecheck": "astro check && tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "astro": "^7.5.3",
+    "fflate": "^0.8.2"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.10",
     "knip": "^6.57.0",
     "oxfmt": "^0.84.0",

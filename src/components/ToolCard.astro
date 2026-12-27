@@ -1,0 +1,20 @@
+---
+import { getCardBox, getPlacement } from '../tools.ts'
+
+interface Props {
+  isBorrowed?: boolean
+  tool: string
+}
+
+const { isBorrowed, tool } = Astro.props
+const box = getCardBox(tool)
+---
+
+<div
+  aria-hidden="true"
+  class:list={['card', { borrowed: isBorrowed }]}
+  data-tool={tool}
+  style={`${getPlacement(box)};aspect-ratio:${box[2]}/${box[3]}`}
+>
+  <div class="gone"></div>
+</div>

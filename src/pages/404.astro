@@ -1,0 +1,15 @@
+---
+import ToolCard from '../components/ToolCard.astro'
+import Page from '../layouts/Page.astro'
+---
+
+<Page description="This page doesn't exist." isHidden title="Page not found">
+  <section class="missing">
+    <ToolCard isBorrowed tool="atproto-sign-in" />
+    <h1>Someone borrowed this one</h1>
+    <p>There is no page at this address. The other tools are still on the wall.</p>
+    <a class="button main" href="/">
+      Back to the wall
+    </a>
+  </section>
+</Page>

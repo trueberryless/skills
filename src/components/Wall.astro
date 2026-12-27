@@ -1,0 +1,38 @@
+---
+import { group, skills } from '../data.ts'
+import { getPlacement, TOOLS } from '../tools.ts'
+---
+
+<tool-wall class="wall">
+  <div aria-hidden="true" class="bubble" data-tool="web-interface"></div>
+  <div aria-hidden="true" class="steam">
+    {[0, 1, 2].map(() => (
+      <svg fill="none" stroke-linecap="round" stroke-width="5" viewBox="0 0 20 60">
+        <path d="M10 58c-9-10 9-18 0-28s9-18 0-28" />
+      </svg>
+    ))}
+  </div>
+  <ul aria-label={`Tools for ${group.title}`}>
+    {skills.map(({ name, title }) => {
+      const { box, label, shade } = TOOLS[name]!
+      return (
+        <li data-tool={name}>
+          <div aria-hidden="true" class="gone" style={getPlacement(shade)} />
+          <div aria-hidden="true" class="sprite" style={getPlacement(box)} />
+          <copy-button data-takes={name} data-url={`/skills/${name}.md`}>
+            <button aria-label={`Copy the ${title} skill`} class="take" style={getPlacement(box)} type="button" />
+          </copy-button>
+          <a class="label" href={`/skills/${name}`} style={`${getPlacement(label)};rotate:${label[4]}deg`}>
+            {title}
+          </a>
+        </li>
+      )
+    })}
+  </ul>
+  <button
+    aria-label="Pull the lamp cord to switch between light and dark"
+    class="cord"
+    data-theme-toggle
+    type="button"
+  ></button>
+</tool-wall>

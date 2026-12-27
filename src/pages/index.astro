@@ -1,0 +1,87 @@
+---
+import CopyButton from '../components/CopyButton.astro'
+import ToolCard from '../components/ToolCard.astro'
+import Wall from '../components/Wall.astro'
+import { group, REPOSITORY, skills } from '../data.ts'
+import Page from '../layouts/Page.astro'
+
+const names = skills.map(({ name }) => name)
+const commands = [
+  { label: 'For most agents', lines: ['npx skills add trueberryless/skills'] },
+  {
+    label: 'In Claude Code',
+    lines: ['/plugin marketplace add trueberryless/skills', `/plugin install ${group.name}@trueberryless`],
+  },
+]
+---
+
+<Page
+  description="Prompts and skills that help your coding agent build a web app where people sign in with their own account and keep their own data."
+  markdown="/llms.txt"
+  title="Tools for your next web app"
+>
+  <section class="hero">
+    <h1>Tools for your next web app</h1>
+    <p>
+      Prompts and skills for your coding agent. This set helps you build an app on ATproto, where people sign in with an
+      account they already have and keep their own data.
+    </p>
+    <div class="actions">
+      <CopyButton isMain label="Copy the whole prompt" takes={names} url={`/${group.name}.md`} />
+      <a class="button" href="#install">
+        Install the skills
+      </a>
+    </div>
+  </section>
+
+  <Wall />
+  <p class="borrowed-note" data-note>
+    <span>Take what you need. A tool copies its skill, a label opens it.</span>
+    <button class="link" hidden type="button">
+      Put everything back
+    </button>
+  </p>
+
+  <section class="section">
+    <h2>What each tool does</h2>
+    <ul class="skills">
+      {skills.map(({ name, summary, title }) => (
+        <li>
+          <ToolCard tool={name} />
+          <div class="skill">
+            <h3>
+              <a href={`/skills/${name}`}>{title}</a>
+            </h3>
+            <p>{summary}</p>
+            <CopyButton label="Copy" name={`Copy ${title}`} takes={[name]} url={`/skills/${name}.md`} />
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section" id="install">
+    <h2>Install the skills</h2>
+    <p>
+      The prompt is enough to start. Installed skills stay in your project, and your agent picks the one it needs for
+      the work at hand.
+    </p>
+    <div class="commands">
+      {commands.map(({ label, lines }) => (
+        <div>
+          <h3>{label}</h3>
+          {lines.map((line) => (
+            <div class="command">
+              <code>{line}</code>
+              <CopyButton isIconOnly label="Copy" name={`Copy ${line}`} text={line} />
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+    <p>
+      The files are on <a href={`${REPOSITORY}/tree/main/skills`}>GitHub</a>, in case you want to read them first or
+      change them to your taste.
+    </p>
+  </section>
+</Page>

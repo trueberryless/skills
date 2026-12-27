@@ -6,5 +6,9 @@
     "suspicious": "warn",
     "perf": "warn"
   },
-  "ignorePatterns": [".trial/**", "dist/**", "node_modules/**"]
+  "ignorePatterns": [".astro/**", ".trial/**", "dist/**", "node_modules/**"],
+  "rules": {
+    "eslint/no-await-in-loop": "off",
+    "unicorn/consistent-function-scoping": "off"
+  }
 }

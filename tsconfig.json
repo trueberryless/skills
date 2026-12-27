@@ -2,7 +2,7 @@
   "compilerOptions": {
     "allowImportingTsExtensions": true,
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
-    "module": "NodeNext",
+    "module": "preserve",
     "noEmit": true,
     "noImplicitOverride": true,
     "noUncheckedIndexedAccess": true,
@@ -10,7 +10,8 @@
     "strict": true,
     "target": "ESNext",
     "types": ["node"],
-    "verbatimModuleSyntax": true
+    "verbatimModuleSyntax": true,
+    "moduleResolution": "bundler"
   },
-  "include": ["lib", "scripts", "skills/*/assets", "tests"]
+  "include": ["*.ts", ".astro/types.d.ts", "lib", "scripts", "skills/*/assets", "src", "tests"]
 }
