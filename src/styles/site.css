@@ -71,7 +71,7 @@
       system-ui,
       sans-serif;
     margin: 0;
-    min-height: 100dvh;
+    min-height: 100svh;
     overflow-x: clip;
   }
 
@@ -267,6 +267,19 @@
     margin-inline-start: auto;
   }
 
+  @media (width < 24.5rem) {
+    .header .container,
+    .header nav {
+      gap: 0.875rem;
+    }
+  }
+
+  @media (width < 21.5rem) {
+    .header nav a:last-child {
+      display: none;
+    }
+  }
+
   .header nav a,
   .footer a {
     align-items: center;
@@ -297,6 +310,7 @@
 
   .icon-button {
     display: grid;
+    flex: none;
     height: 2.75rem;
     margin-inline: -0.5rem -0.8125rem;
     place-items: center;
@@ -386,7 +400,7 @@
 
   .hero {
     display: grid;
-    min-height: min(100dvh, 58rem);
+    min-height: min(100svh, 58rem);
     position: relative;
   }
 
@@ -403,7 +417,7 @@
 
   .hero .container {
     align-self: end;
-    padding-block: 50dvh 4rem;
+    padding-block: max(50svh, 22rem) 4rem;
     pointer-events: none;
     position: relative;
     z-index: 2;
@@ -448,7 +462,7 @@
     cursor: grabbing;
   }
 
-  @media (width >= 55rem) {
+  @media (width >= 55rem), (width >= 36rem) and (height < 30rem) {
     .hero .container {
       align-self: center;
       padding-block: 6rem;
@@ -456,7 +470,7 @@
 
     .hero-text {
       gap: 1.5rem;
-      max-width: 38rem;
+      max-width: min(38rem, 52vw);
     }
 
     .balloon-button {
@@ -464,6 +478,20 @@
       left: 56%;
       top: 10%;
       width: 37%;
+    }
+  }
+
+  @media (height < 30rem) {
+    .hero .container {
+      padding-block: 5rem 2rem;
+    }
+
+    .hero h1 {
+      font-size: 2.5rem;
+    }
+
+    .hero-text {
+      gap: 1rem;
     }
   }
 
@@ -744,7 +772,7 @@
   }
 
   .build canvas {
-    height: 25rem;
+    height: 26rem;
     inset: 1rem 0 auto;
     position: absolute;
     width: 100%;
@@ -753,7 +781,7 @@
   .build .container {
     display: grid;
     gap: 1rem;
-    padding-block: 27rem clamp(4rem, 8vw, 7rem);
+    padding-block: 28rem clamp(4rem, 8vw, 7rem);
     position: relative;
   }
 
@@ -1193,7 +1221,7 @@
     display: grid;
     gap: 1rem;
     justify-items: center;
-    min-height: 70dvh;
+    min-height: 70svh;
     padding-block: 7rem 4rem;
     text-align: center;
   }

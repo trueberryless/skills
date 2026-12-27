@@ -99,10 +99,12 @@ export function startMeadow(canvas: HTMLCanvasElement, cat: HTMLButtonElement) {
       )
     }
 
-    const tree = isWide ? Math.round(cols * 0.34) : 22
-    spots.tree = { bottom: ground, left: tree, right: tree + 11, top: ground - 5 }
+    const left = Math.round((cat.offsetLeft - canvas.offsetLeft) / CELL.width)
+    const tree = isWide ? Math.max(Math.round(cols * 0.34), house + 21) : Math.min(22, left - 10)
+    const hasTree = isWide || tree > 19
+    spots.tree = { bottom: ground, left: tree, right: hasTree ? tree + 11 : -1, top: ground - 5 }
     const wobble = shake > 0 ? Math.round(Math.sin(shake * 26) * 0.9) : 0
-    const leaves = shake > 0 ? 14 : 0
+    const leaves = hasTree && shake > 0 ? 14 : 0
     for (let leafIndex = 0; leafIndex < leaves; leafIndex++) {
       const fall = (2.4 - shake) * (2 + (leafIndex % 4))
       view.put(
@@ -112,7 +114,8 @@ export function startMeadow(canvas: HTMLCanvasElement, cat: HTMLButtonElement) {
         isWinter ? light : leaf,
       )
     }
-    view.print(tree + wobble, ground - 5, isWinter ? PINE : TREE, (char, x, y) => {
+    const pine = isWinter ? PINE : TREE
+    view.print(tree + wobble, ground - 5, hasTree ? pine : [], (char, x, y) => {
       if (isWinter && (char === '_' || char === '*')) {
         const isOn = Math.floor(time * 1.5 + x + y) % 3 !== 0
         return char === '*' ? stripes[1]! : isOn ? stripes[(x + y * 2) % 5]! : mix(leaf, theme.bg, 0.5)
@@ -146,7 +149,6 @@ export function startMeadow(canvas: HTMLCanvasElement, cat: HTMLButtonElement) {
       )
     }
 
-    const left = Math.round((cat.offsetLeft - canvas.offsetLeft) / CELL.width)
     const mood = happy > 0 ? 'happy' : isNear ? 'awake' : 'asleep'
     view.print(left, ground - 2, CAT[mood], stripes[5]!)
     if (pets >= KITTEN_PETS) view.print(left - 10, ground - 1, KITTEN, stripes[1]!)

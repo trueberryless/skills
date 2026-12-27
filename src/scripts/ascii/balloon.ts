@@ -12,7 +12,7 @@ const BASKET = [
 const GORES = 12
 const DAY_SHADOW = '#17324f'
 const LIGHT = [-0.52, -0.58, 0.63] as const
-const MOUTH = 1.42
+export const MOUTH = 1.42
 const RAMP = '.:-=+*o%#@'
 const SHADES = 8
 

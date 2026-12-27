@@ -1,5 +1,5 @@
 import { fade } from '../fade.ts'
-import { drawBalloon, mix } from './balloon.ts'
+import { drawBalloon, mix, MOUTH } from './balloon.ts'
 import { createRandom } from './random.ts'
 import { CELL, Screen } from './screen.ts'
 
@@ -12,7 +12,12 @@ const ESCAPE_CLICKS = 5
 const FAR = ['.-.', '( )', " ' "]
 const FLEET_SECONDS = 14
 const SECRET = 'fly'
+const HEADER = 64
+const BASKET = 96
+const GAP = 12
 const SHOOTING_STAR_EVERY = 23
+
+const wide = window.matchMedia('(width >= 55rem), (width >= 36rem) and (height < 30rem)')
 
 export function startHero(canvas: HTMLCanvasElement) {
   const hero = canvas.parentElement!
@@ -39,18 +44,25 @@ export function startHero(canvas: HTMLCanvasElement) {
     last = time
     const { cols, rows, theme } = view
     const [width, height] = [canvas.clientWidth, hero.clientHeight]
-    const isWide = width >= 880
+    const isWide = wide.matches
+    const isLarge = width >= 880
+    const [heroBox, textBox] = [hero.getBoundingClientRect(), text.getBoundingClientRect()]
     const box = {
-      bottom: text.offsetTop + text.offsetHeight,
-      right: text.offsetLeft + text.offsetWidth,
-      top: text.offsetTop,
+      bottom: textBox.bottom - heroBox.top,
+      right: textBox.right,
+      top: textBox.top - heroBox.top,
     }
+    const free = (isWide ? height : box.top) - HEADER - BASKET - 3 * GAP
+    const radius = Math.max(
+      24,
+      Math.min(width * (isWide ? 0.155 : 0.24), isWide ? height * 0.265 : Infinity, free / (1 + MOUTH)),
+    )
     const isBehindText = (col: number, row: number) =>
       col * CELL.width < box.right + 30 && row * CELL.height > box.top - 36 && row * CELL.height < box.bottom + 24
     disc = {
-      radius: isWide ? 58 : 34,
-      x: width - (isWide ? 150 : 62),
-      y: isWide ? 150 : 130,
+      radius: isLarge ? 58 : 34,
+      x: width - (isLarge ? 150 : 62),
+      y: isLarge ? 150 : 130,
     }
 
     if (theme.isNight) {
@@ -113,12 +125,12 @@ export function startHero(canvas: HTMLCanvasElement) {
 
     drawBalloon(view, {
       flame: Math.min(1, Math.max(state.flame, pulse, state.escape >= 0 && state.escape < 4 ? 1 : 0)),
-      radius: isWide ? Math.min(width * 0.155, height * 0.265) : Math.min(width * 0.24, height * 0.125),
+      radius,
       sway: Math.sin(time * 0.5) * 0.045 + state.pointer * 0.07,
       turn: state.turn,
       wave: state.wave > 0 && Math.floor(time * 3) % 2 === 0,
       x: (isWide ? width * 0.745 : width * 0.5) + Math.sin(time * 0.31) * 9,
-      y: (isWide ? height * 0.38 : height * 0.19) + Math.sin(time * 0.62) * 8 - state.lift - away,
+      y: Math.max(isWide ? height * 0.38 : 0, HEADER + GAP + radius) + Math.sin(time * 0.62) * 8 - state.lift - away,
     })
   })
 
@@ -130,7 +142,8 @@ export function startHero(canvas: HTMLCanvasElement) {
   let dragX: number | undefined
   hero.addEventListener('pointermove', (event) => {
     const { clientX } = event
-    state.pointer = (clientX / window.innerWidth) * 2 - 1
+    if (event.pointerType === 'touch' && dragX === undefined) return
+    if (event.pointerType !== 'touch') state.pointer = (clientX / window.innerWidth) * 2 - 1
     hero.style.cursor = isOnDisc(event) ? 'pointer' : ''
     balloon.style.cursor = isOnDisc(event) ? 'pointer' : ''
     if (dragX === undefined) return

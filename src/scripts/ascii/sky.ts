@@ -3,7 +3,7 @@ import { createRandom } from './random.ts'
 import { Screen } from './screen.ts'
 
 const SPRITE = [' .-. ', '(   )', ' \\_/ ', '  u  ']
-const SIZE = { height: 5, width: 7 }
+const SIZE = { height: 5, width: 6 }
 
 export function startSky(canvas: HTMLCanvasElement) {
   const balloons = new Map<string, Rising>()
