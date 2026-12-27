@@ -72,7 +72,7 @@ export function startHero(canvas: HTMLCanvasElement) {
         sprite.map((line) => line.replaceAll('_', '\u00a0')),
         theme.line,
       )
-      view.print(col, row, sprite, theme.isNight ? theme.line : theme.light)
+      view.print(col, row, sprite, theme.line)
     }
 
     state.flame = Math.max(0, state.flame - delta * 0.55)
