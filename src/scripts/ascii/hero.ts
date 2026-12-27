@@ -101,7 +101,7 @@ export function startHero(canvas: HTMLCanvasElement) {
       state.escape += delta
       const travel = height * 1.5
       if (state.escape < 4) away = (state.escape / 4) ** 2 * travel
-      else if (state.escape < 9) away = -((1 - (state.escape - 4) / 5) ** 2) * travel
+      else if (state.escape < 9) away = (1 - (state.escape - 4) / 5) ** 2 * (isWide ? -travel : travel)
       else state.escape = -1
     }
 
