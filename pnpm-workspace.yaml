@@ -3,3 +3,5 @@ allowBuilds:
   sharp: true
 minimumReleaseAgeExclude:
   - '@fontsource-variable/inter@6.0.1'
+  - '@fontsource-variable/geist-mono@6.0.1'
+  - '@fontsource-variable/geist@6.0.1'
