@@ -1,9 +1,5 @@
 @layer base, components;
 
-@view-transition {
-  navigation: auto;
-}
-
 ::view-transition-group(*),
 ::view-transition-old(*),
 ::view-transition-new(*) {
@@ -1329,10 +1325,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  @view-transition {
-    navigation: none;
-  }
-
   *,
   ::before,
   ::after {

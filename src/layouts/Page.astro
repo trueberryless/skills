@@ -27,6 +27,13 @@ const url = `${SITE}${path}`
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport" />
     <title>{title}</title>
+    <style is:inline>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style>
     <meta content={description} name="description" />
     <meta content="light dark" name="color-scheme" />
     {isHidden ? <meta content="noindex" name="robots" /> : <link href={url} rel="canonical" />}
