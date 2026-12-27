@@ -49,11 +49,35 @@ describe('Spin', () => {
     expect(spin.thrill).toBe(1)
   })
 
+  test('counts strong spins in the same direction', () => {
+    const spin = new Spin()
+    const streaks = [150, 170, 160, 60, 150, -150, -150].map((distance, index) => {
+      flick(spin, distance, index * 1000)
+      return spin.streak
+    })
+    expect(streaks).toEqual([1, 2, 3, 0, 1, 1, 2])
+    flick(spin, -150, 12_000)
+    expect(spin.streak).toBe(1)
+  })
+
   test('turns around when it is flicked the other way', () => {
     const spin = new Spin()
     flick(spin, 100)
     flick(spin, -60, 200)
     expect(spin.speed).toBeCloseTo(3.75)
+  })
+
+  test('is not slowed down when the finger lifts a moment later', () => {
+    const [quick, late] = [new Spin(), new Spin()]
+    for (const [spin, wait] of [
+      [quick, 0],
+      [late, 33],
+    ] as const) {
+      spin.grab(0, 0)
+      for (let step = 1; step <= 4; step++) spin.move(step * 40, step * 33, RADIUS)
+      spin.release(4 * 33 + wait, RADIUS)
+    }
+    expect(late.speed).toBeCloseTo(quick.speed)
   })
 
   test('can be caught and held still', () => {

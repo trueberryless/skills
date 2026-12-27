@@ -51,3 +51,27 @@ test('the balloon can be turned by hand when people ask for less motion', async 
   await page.waitForTimeout(300)
   expect(await getPicture()).toBe(after)
 })
+
+for (const [direction, distance] of [
+  ['right', 200],
+  ['left', -200],
+] as const) {
+  test(`the balloon keeps moving after many spins to the ${direction}`, async ({ page }) => {
+    const errors: string[] = []
+    page.on('pageerror', ({ message }) => errors.push(message))
+    await page.clock.install()
+    await page.goto('/')
+    await page.clock.runFor(300)
+    for (let round = 0; round < 6; round++) {
+      await flick(page, distance)
+      await flick(page, distance)
+      await page.keyboard.press('Shift')
+      await page.clock.runFor(4000)
+    }
+    const getPicture = () => page.locator('#balloon').evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL())
+    const before = await getPicture()
+    await page.clock.runFor(1000)
+    expect(errors).toEqual([])
+    expect(await getPicture()).not.toBe(before)
+  })
+}

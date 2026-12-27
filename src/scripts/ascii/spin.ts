@@ -4,16 +4,21 @@ const MAX_SPEED = 14
 const PULL = 16
 const QUICK_MS = 300
 const RECENT_MS = 90
+const STREAK_MS = 2500
+const STRONG = 8
 
 export class Spin {
   /** From -1 to 1, how far the balloon is tugged to the side. */
   pull = 0
   /** In radians per second. Positive turns the front to the left. */
   speed = DRIFT
+  /** How many strong spins in the same direction came right after each other. */
+  streak = 0
   turn = 0.4
   #direction = 1
   #grab: { speed: number; time: number; x: number } | undefined
   #pullSpeed = 0
+  #lastStrong = { direction: 0, time: 0 }
   #samples: { time: number; x: number }[] = []
 
   get isHeld() {
@@ -45,11 +50,16 @@ export class Spin {
     if (!this.#grab) return
     const { speed: before, time: start } = this.#grab
     const recent = this.#samples.filter((sample) => time - sample.time <= RECENT_MS)
-    const distance = recent.length > 1 ? recent.at(-1)!.x - recent[0]!.x : 0
-    const thrown = distance === 0 ? 0 : -((distance / Math.max(16, time - recent[0]!.time)) * 1000) / radius
+    const [first, last] = [recent[0], recent.at(-1)]
+    const thrown =
+      first && last ? (((first.x - last.x) / Math.max(16, last.time - first.time)) * 1000) / radius || 0 : 0
     const isBoost = Math.abs(before) > 1 && Math.sign(thrown) === Math.sign(before) && time - start < QUICK_MS
     this.speed = Math.max(-MAX_SPEED, Math.min(MAX_SPEED, thrown + (isBoost ? before * 0.7 : 0)))
-    if (thrown !== 0) this.#direction = Math.sign(thrown)
+    const direction = Math.sign(thrown)
+    if (direction !== 0) this.#direction = direction
+    const isNext = direction === this.#lastStrong.direction && time - this.#lastStrong.time < STREAK_MS
+    this.streak = Math.abs(thrown) < STRONG ? 0 : isNext ? this.streak + 1 : 1
+    this.#lastStrong = { direction, time }
     this.#grab = undefined
   }
 

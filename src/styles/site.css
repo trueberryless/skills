@@ -458,6 +458,10 @@
     z-index: 1;
   }
 
+  .balloon-button:focus-visible {
+    outline: none;
+  }
+
   .balloon-button:active {
     cursor: grabbing;
   }
@@ -1327,6 +1331,128 @@
     .meadow {
       height: 17rem;
     }
+  }
+}
+
+@layer components {
+  html:has(.game[data-scene]) {
+    overflow: hidden;
+  }
+
+  .game {
+    background: none;
+    border: 0;
+    color: var(--text);
+    height: 100dvh;
+    margin: 0;
+    max-height: none;
+    max-width: none;
+    outline: none;
+    overflow: hidden;
+    padding: 0;
+    touch-action: none;
+    user-select: none;
+    width: 100%;
+  }
+
+  .game::backdrop {
+    background: none;
+  }
+
+  .game[data-scene] {
+    background: var(--bg);
+  }
+
+  .game:not([data-scene]) > :not(.game-flight) {
+    visibility: hidden;
+  }
+
+  .game canvas {
+    height: 100%;
+    inset: 0;
+    position: absolute;
+    width: 100%;
+  }
+
+  .game-field {
+    opacity: 0.3;
+    touch-action: none;
+    transition: opacity 0.35s;
+  }
+
+  .game[data-mode='playing'] .game-field {
+    opacity: 1;
+  }
+
+  .game canvas.game-flight {
+    height: calc(100% + 2rem);
+    inset: -1rem 0 auto;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .game-bar {
+    align-items: center;
+    display: flex;
+    gap: 1.25rem;
+    height: 4rem;
+    margin-top: env(safe-area-inset-top);
+    padding-inline: max(1.25rem, env(safe-area-inset-left)) max(1.25rem, env(safe-area-inset-right));
+    pointer-events: none;
+    position: relative;
+    z-index: 1;
+  }
+
+  .game-bar strong {
+    color: var(--text);
+    font-size: 1.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .game-bar .game-hearts {
+    color: var(--accent);
+  }
+
+  .game-bar [data-best] {
+    color: var(--muted);
+    margin-inline-start: auto;
+  }
+
+  .game-bar button {
+    pointer-events: auto;
+  }
+
+  .game-panel {
+    display: grid;
+    gap: 1rem;
+    height: fit-content;
+    inset: 0;
+    justify-items: center;
+    margin: auto;
+    pointer-events: none;
+    position: absolute;
+    text-align: center;
+    width: min(34rem, 100% - 2.5rem);
+  }
+
+  .game-panel h2 {
+    font-size: clamp(3rem, 2rem + 5vw, 5.5rem);
+    letter-spacing: -0.05em;
+    line-height: 1;
+  }
+
+  .game-panel [data-hint] {
+    font-size: 1.125rem;
+  }
+
+  .game-panel .mono {
+    color: var(--accent);
+  }
+
+  .game-panel .actions {
+    justify-content: center;
+    margin-top: 0.75rem;
+    pointer-events: auto;
   }
 }
 

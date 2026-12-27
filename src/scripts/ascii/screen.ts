@@ -6,18 +6,23 @@ const LIVELY_FRAME_MS = 12
 
 const isCalm = window.matchMedia('(prefers-reduced-motion: reduce)')
 const screens = new Set<Screen>()
+let stars: readonly Screen[] = []
 
 export class Screen {
   cols = 0
+  /** How solid the color behind the characters is, from 0 to 1. */
+  fill = 1
   isLively = false
   rows = 0
   theme: Theme = readTheme()
+  #backs: (string | undefined)[] = []
   #cells: (string | undefined)[] = []
   #colors: string[] = []
   #context: CanvasRenderingContext2D
   #draw: Draw
   #isVisible = false
   #last = 0
+  #grid: { cols: number; rows: number } | undefined
   #shown: string[] = []
   #time = 0
 
@@ -47,12 +52,13 @@ export class Screen {
     return isCalm.matches
   }
 
-  put(col: number, row: number, char: string, color: string) {
+  put(col: number, row: number, char: string, color: string, back?: string) {
     const [x, y] = [Math.round(col), Math.round(row)]
     if (x < 0 || y < 0 || x >= this.cols || y >= this.rows || char === ' ') return
     const index = y * this.cols + x
     this.#cells[index] = char === '\u00a0' ? undefined : char
     this.#colors[index] = color
+    if (back) this.#backs[index] = back
   }
 
   print(
@@ -76,12 +82,16 @@ export class Screen {
   render() {
     if (this.cols === 0) return
     const { canvas } = this
+    this.#backs = Array.from({ length: this.cols * this.rows })
     this.#cells = Array.from({ length: this.cols * this.rows })
     this.#draw(this, this.#time)
-    const next = this.#cells.map((char, index) => (char ? char + this.#colors[index]! : ''))
+    const next = this.#cells.map((char, index) =>
+      char ? `${char}${this.#colors[index]}${this.#backs[index] ? this.fill : ''}` : '',
+    )
     if (next.length === this.#shown.length && next.every((cell, index) => cell === this.#shown[index])) return
     this.#shown = next
     this.#context.clearRect(0, 0, canvas.width, canvas.height)
+    this.#drawBacks()
     for (const [index, char] of this.#cells.entries()) {
       if (!char) continue
       this.#context.fillStyle = this.#colors[index]!
@@ -89,8 +99,30 @@ export class Screen {
     }
   }
 
+  /** Stretches this many characters over the whole canvas. */
+  setGrid(grid: { cols: number; rows: number }) {
+    this.#grid = grid
+    this.#resize()
+  }
+
   wake() {
     this.#request()
+  }
+
+  #drawBacks() {
+    this.#context.globalAlpha = this.fill
+    for (let start = 0; start < this.#backs.length;) {
+      const back = this.#backs[start]
+      const [col, row] = [start % this.cols, Math.floor(start / this.cols)]
+      let length = 1
+      while (col + length < this.cols && this.#backs[start + length] === back) length++
+      if (back) {
+        this.#context.fillStyle = back
+        this.#context.fillRect(col * CELL.width, row * CELL.height, length * CELL.width + 0.5, CELL.height + 0.5)
+      }
+      start += length
+    }
+    this.#context.globalAlpha = 1
   }
 
   #request() {
@@ -104,9 +136,12 @@ export class Screen {
     const ratio = Math.min(window.devicePixelRatio, 2)
     this.canvas.width = Math.round(width * ratio)
     this.canvas.height = Math.round(height * ratio)
-    this.cols = Math.ceil(width / CELL.width)
-    this.rows = Math.ceil(height / CELL.height)
-    this.#context.setTransform(ratio, 0, 0, ratio, 0, 0)
+    this.cols = this.#grid?.cols ?? Math.ceil(width / CELL.width)
+    this.rows = this.#grid?.rows ?? Math.ceil(height / CELL.height)
+    const [stretchX, stretchY] = this.#grid
+      ? [width / (this.cols * CELL.width), height / (this.rows * CELL.height)]
+      : [1, 1]
+    this.#context.setTransform(ratio * stretchX, 0, 0, ratio * stretchY, 0, 0)
     this.#context.font = FONT
     this.#context.textBaseline = 'top'
     this.#shown = []
@@ -114,17 +149,22 @@ export class Screen {
   }
 
   #tick(now: number) {
-    if (!this.#isVisible || this.isStill || document.hidden) {
+    if (!this.#isVisible || this.isStill || document.hidden || (stars.length > 0 && !stars.includes(this))) {
       this.#last = 0
       return
     }
-    if (now - this.#last >= (this.isLively ? LIVELY_FRAME_MS : FRAME_MS)) {
-      this.#time += Math.min(now - this.#last, 100) / 1000
-      this.#last = now
-      this.render()
-    }
     requestAnimationFrame((next) => this.#tick(next))
+    if (now - this.#last < (this.isLively ? LIVELY_FRAME_MS : FRAME_MS)) return
+    this.#time += Math.min(now - this.#last, 100) / 1000
+    this.#last = now
+    this.render()
   }
+}
+
+/** Lets only these screens move, until it is called without any. */
+export function spotlight(...chosen: Screen[]): void {
+  stars = chosen
+  wakeAll()
 }
 
 document.addEventListener('visibilitychange', wakeAll)
