@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 
 const WIDTHS = [320, 390, 700, 768, 853, 1000, 1101, 1280, 1295, 1366, 1440, 1613, 1920]
 
@@ -6,28 +6,34 @@ for (const deviceScaleFactor of [1, 1.5, 2]) {
   test.describe(`at a scale of ${deviceScaleFactor}`, () => {
     test.use({ colorScheme: 'light', contextOptions: { reducedMotion: 'reduce' }, deviceScaleFactor })
 
-    test('draws one thin line on every side of every card', async ({ page }) => {
-      for (const path of ['/skills', '/prompts/own-look', '/?topic=accounts']) {
+    for (const path of ['/skills', '/prompts/own-look', '/?topic=accounts']) {
+      test(`draws one thin line on every side of every card of ${path}`, async ({ page }) => {
         await page.goto(path)
+        await page.addStyleTag({ content: '.header, .tray { visibility: hidden !important }' })
+        const lists = await page.locator('.frame').all()
+        expect(lists).not.toEqual([])
         for (const width of WIDTHS) {
           await page.setViewportSize({ height: 900, width })
-          expect(await getFlaws(page, deviceScaleFactor), `${path} at ${width}px`).toEqual([])
+          for (const list of lists) {
+            expect(await getFlaws(page, list, deviceScaleFactor), `${path} at ${width}px`).toEqual([])
+          }
         }
-      }
-    })
+      })
+    }
   })
 }
 
-async function getFlaws(page: Page, scale: number): Promise<string[]> {
-  await page.evaluate(() => {
-    const top = document.querySelector('.frame')!.getBoundingClientRect().top
-    window.scrollBy({ behavior: 'instant', top: Math.round(top) - 150 })
+async function getFlaws(page: Page, list: Locator, scale: number): Promise<string[]> {
+  const clip = await list.evaluate((frame) => {
+    const { bottom, left, right, top } = frame.getBoundingClientRect()
+    const x = Math.floor(left + window.scrollX) - 10
+    const y = Math.floor(top + window.scrollY) - 10
+    return { height: Math.ceil(bottom - top) + 20, width: Math.ceil(right - left) + 20, x, y }
   })
-  await page.addStyleTag({ content: '.header, .tray { visibility: hidden !important }' })
-  const image = (await page.screenshot({ fullPage: true })).toString('base64')
+  const image = (await page.screenshot({ clip, fullPage: true })).toString('base64')
 
-  return page.evaluate(
-    async ({ data, ratio }) => {
+  return list.evaluate(
+    async (frame, { data, offset, ratio }) => {
       const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob())
       const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d')!
       const toColor = (value: string) => {
@@ -35,7 +41,7 @@ async function getFlaws(page: Page, scale: number): Promise<string[]> {
         context.fillRect(0, 0, 1, 1)
         return [...context.getImageData(0, 0, 1, 1).data]
       }
-      const cards = [...document.querySelectorAll<HTMLElement>('.frame .card')].filter((card) => card.offsetParent)
+      const cards = [...frame.querySelectorAll<HTMLElement>('.card')].filter((card) => card.offsetParent)
       const style = getComputedStyle(cards[0]!)
       const [border, surface, outside] = [
         style.borderTopColor,
@@ -66,7 +72,7 @@ async function getFlaws(page: Page, scale: number): Promise<string[]> {
       const edges = new Map<string, Set<string>>()
       for (const [index, card] of cards.entries()) {
         const rect = card.getBoundingClientRect()
-        const [left, top] = [rect.left + window.scrollX, rect.top + window.scrollY]
+        const [left, top] = [rect.left + window.scrollX - offset.x, rect.top + window.scrollY - offset.y]
         const [middleX, middleY] = [left + 14, top + rect.height / 2]
         const sides = {
           bottom: getLines(middleX, top + rect.height, false),
@@ -86,6 +92,6 @@ async function getFlaws(page: Page, scale: number): Promise<string[]> {
       for (const [key, lines] of edges) if (lines.size > 1) flaws.push(`${key} is not in one line`)
       return flaws
     },
-    { data: image, ratio: scale },
+    { data: image, offset: clip, ratio: scale },
   )
 }
