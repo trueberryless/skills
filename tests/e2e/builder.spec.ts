@@ -25,6 +25,40 @@ test('filters the prompts without changing what is picked', async ({ page }) => 
   await expect(page.locator('.card[data-track]:visible')).toHaveCount(27)
 })
 
+test('picks and unpicks everything in the current topic', async ({ page }) => {
+  const boxes = page.locator('.card[data-track]:visible').getByRole('checkbox')
+  const tray = page.locator('#tray')
+  const pickAll = page.getByRole('button', { name: 'Pick all shown prompts', exact: true })
+  const unpickAll = page.getByRole('button', { name: 'Unpick all shown prompts' })
+
+  await page.getByRole('button', { name: /^Data/ }).click()
+  await pickAll.click()
+  for (const box of await boxes.all()) await expect(box).toBeChecked()
+  await expect(page.getByRole('status')).toHaveText(/ of 27 tasks picked$/)
+
+  await unpickAll.click()
+  for (const box of await boxes.all()) await expect(box).not.toBeChecked()
+  const others = await page.locator('.card[data-track]:not([data-track="data"]) input:checked').count()
+  expect(others).toBeGreaterThan(0)
+  await expect(tray).toContainText(`${others} of 27`)
+
+  await boxes.first().check()
+  await expect(pickAll).toBeVisible()
+  await pickAll.click()
+  await expect(unpickAll).toBeVisible()
+  await boxes.first().uncheck()
+  await expect(pickAll).toBeVisible()
+
+  await page
+    .getByRole('button', { name: /^All 27/ })
+    .first()
+    .click()
+  await pickAll.click()
+  await expect(tray).toContainText('27 of 27')
+  await unpickAll.click()
+  await expect(tray).toContainText('0 of 27')
+})
+
 test('leaves the ones to ask about for the person to pick', async ({ page }) => {
   const box = page.getByRole('checkbox', { name: 'Pick: Give it a look of its own' })
   await expect(box).not.toBeChecked()

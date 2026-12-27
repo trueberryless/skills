@@ -13,6 +13,7 @@ function startBuilder(root: HTMLElement) {
   const boxes = [...root.querySelectorAll<HTMLInputElement>('[data-pick]')]
   const cards = [...root.querySelectorAll<HTMLElement>('[data-track]')]
   const filters = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')]
+  const pickAll = root.querySelector<HTMLButtonElement>('[data-pick-all]')!
   const form = document.querySelector<HTMLFormElement>('#options')!
   const preview = document.querySelector<HTMLElement>('#preview')!
   const tray = document.querySelector<HTMLElement>('#tray')!
@@ -44,8 +45,15 @@ function startBuilder(root: HTMLElement) {
     for (const box of boxes) box.checked = isPicked(box)
   }
 
+  const getShown = () => boxes.filter((_box, index) => !cards[index]!.hidden)
+  const areShownPicked = () => getShown().every(({ checked }) => checked)
+  const labelPickAll = () => {
+    pickAll.firstElementChild!.textContent = areShownPicked() ? 'Unpick all' : 'Pick all'
+  }
+
   function update() {
     const picked = getPicked()
+    labelPickAll()
     for (const element of document.querySelectorAll('[data-count]')) element.textContent = String(picked.length)
     for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-mega]'))
       button.disabled = picked.length === 0
@@ -84,6 +92,7 @@ function startBuilder(root: HTMLElement) {
       card.hidden = track !== 'all' && card.dataset.track !== track
       if (!card.hidden) count++
     }
+    labelPickAll()
     announce(`${count} prompts`)
   }
 
@@ -136,11 +145,18 @@ function startBuilder(root: HTMLElement) {
     none: () => pick(() => false),
     recommended: recommend,
   }
+  const announcePicked = () => announce(`${getPicked().length} of ${ids.size} tasks picked`)
+  pickAll.addEventListener('click', () => {
+    const isPicked = !areShownPicked()
+    for (const box of getShown()) box.checked = isPicked
+    update()
+    announcePicked()
+  })
   for (const button of document.querySelectorAll<HTMLButtonElement>('[data-preset]')) {
     button.addEventListener('click', () => {
       presets[button.dataset.preset!]!()
       update()
-      announce(`${getPicked().length} of ${ids.size} tasks picked`)
+      announcePicked()
     })
   }
   for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-mega]')) {
