@@ -15,7 +15,7 @@ test('works with the security policy of the deployed site', async ({ page }) => 
   })
 
   await page.goto('/')
-  await page.getByRole('button', { name: 'Copy the whole prompt' }).click()
+  await page.getByRole('button', { name: /^Copy the recommended/ }).click()
   await expect(page.getByRole('status')).toHaveText('Copied')
   await page.goto('/skills/offline-sync')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()

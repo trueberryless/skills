@@ -5,15 +5,16 @@ import { BUILT_ORIGIN, DEV_ORIGIN } from '../../playwright.config.ts'
 
 const PATHS = [
   '/',
-  '/atproto',
+  '/404',
   '/privacy',
+  '/prompts/merge-edits',
+  '/prompts/private-by-default',
   '/skills/atproto-app',
   '/skills/atproto-data',
   '/skills/atproto-sign-in',
   '/skills/offline-sync',
   '/skills/web-interface',
   '/skills/web-release',
-  '/404',
 ]
 
 for (const colorScheme of ['light', 'dark'] as const) {
@@ -71,6 +72,6 @@ for (const [server, origin] of [
 test('answers unknown addresses with a page and status 404', async ({ page }) => {
   const response = await page.goto('/nothing-here')
   expect(response?.status()).toBe(404)
-  await page.getByRole('link', { name: 'Back to the wall' }).click()
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tools for your next web app')
+  await page.getByRole('link', { name: 'Back to the start' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Build the app you keep thinking about.')
 })
