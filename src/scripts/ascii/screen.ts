@@ -1,12 +1,10 @@
 export const CELL = { height: 16, width: 9 }
 
 const FONT = '500 14px "Geist Mono Variable", ui-monospace, Menlo, monospace'
-const FRAME_MS = 1000 / 30
+const FRAME_MS = 28
 
 const isCalm = window.matchMedia('(prefers-reduced-motion: reduce)')
 const screens = new Set<Screen>()
-
-export let isPaused = readPaused()
 
 export class Screen {
   cols = 0
@@ -40,7 +38,7 @@ export class Screen {
   }
 
   get isStill() {
-    return isPaused || isCalm.matches
+    return isCalm.matches
   }
 
   put(col: number, row: number, char: string, color: string) {
@@ -62,6 +60,11 @@ export class Screen {
         this.put(col + x, row + y, char, typeof color === 'string' ? color : color(char, x, y))
       }
     }
+  }
+
+  at(event: MouseEvent): { col: number; row: number } {
+    const { left, top } = this.canvas.getBoundingClientRect()
+    return { col: (event.clientX - left) / CELL.width, row: (event.clientY - top) / CELL.height }
   }
 
   render() {
@@ -114,16 +117,6 @@ export class Screen {
   }
 }
 
-export function setPaused(value: boolean) {
-  isPaused = value
-  try {
-    localStorage.setItem('paused', value ? '1' : '')
-  } catch {
-    isPaused = value
-  }
-  wakeAll()
-}
-
 document.addEventListener('visibilitychange', wakeAll)
 isCalm.addEventListener('change', wakeAll)
 
@@ -132,21 +125,12 @@ function wakeAll() {
   for (const screen of screens) screen.wake()
 }
 
-function readPaused(): boolean {
-  try {
-    return localStorage.getItem('paused') === '1'
-  } catch {
-    return false
-  }
-}
-
 function readTheme(): Theme {
   const style = getComputedStyle(document.documentElement)
   const read = (name: string) => style.getPropertyValue(`--${name}`).trim()
   return {
     accent: read('accent'),
-    bg: read('bg'),
-    faint: read('ascii-faint'),
+    bg: read('ascii-bg'),
     grass: read('ascii-grass'),
     isNight: document.documentElement.dataset.theme === 'dark',
     leaf: read('ascii-leaf'),
@@ -162,7 +146,6 @@ export type Draw = (screen: Screen, time: number) => void
 export interface Theme {
   accent: string
   bg: string
-  faint: string
   grass: string
   isNight: boolean
   leaf: string

@@ -2,8 +2,10 @@
 import { ArrowDown, Copy } from '@lucide/astro'
 
 import { DEFAULT_OPTIONS, isRecommended } from '../../lib/compose.ts'
+import Commands from '../components/Commands.astro'
 import PromptCard from '../components/PromptCard.astro'
-import { group, REPOSITORY, tasks } from '../data.ts'
+import SkillList from '../components/SkillList.astro'
+import { group, tasks } from '../data.ts'
 import Page from '../layouts/Page.astro'
 
 const picked = tasks.filter((task) => isRecommended(task, DEFAULT_OPTIONS.isNew)).length
@@ -18,13 +20,6 @@ const options = [
   { hint: 'Otherwise it asks you each time.', label: 'Add packages when useful', name: 'packages' },
   { hint: 'Otherwise the changes wait for you.', label: 'Commit after each task', name: 'commits' },
 ] as const
-const commands = [
-  { label: 'For most agents', lines: ['npx skills add trueberryless/skills'] },
-  {
-    label: 'In Claude Code',
-    lines: ['/plugin marketplace add trueberryless/skills', `/plugin install ${group.name}@trueberryless`],
-  },
-]
 ---
 
 <Page
@@ -61,19 +56,13 @@ const commands = [
       </div>
     </div>
     <button aria-hidden="true" class="balloon-button" data-balloon tabindex="-1" type="button"></button>
-    <button class="pause" data-pause type="button">
-      pause
-    </button>
   </section>
 
-  <section class="container section" id="prompts">
-    <h2>
+  <section class="container section" id="list">
+    <h2 id="prompts">
       {tasks.length} small jobs. <span>One app at the end.</span>
     </h2>
-    <p class="lede">
-      Copy a single one, or pick a few and take them as one prompt. The ones marked "ask first" are yours to switch on.
-      Your agent explains them and waits for your answer.
-    </p>
+    <p class="lede">Copy one, or pick a few and take them all at once.</p>
     <div aria-label="Filter the prompts" class="filters" role="group">
       <button aria-pressed="true" data-filter="all" type="button">
         All <span>{tasks.length}</span>
@@ -91,11 +80,10 @@ const commands = [
     </ul>
   </section>
 
-  <section class="build" id="build">
+  <section class="build" id="builder">
     <canvas aria-hidden="true" id="sky"></canvas>
     <div class="container">
-      <p class="mono">one balloon for each task</p>
-      <h2>
+      <h2 id="build">
         Your prompt, <span>ready when you are.</span>
       </h2>
       <div class="builder">
@@ -109,7 +97,7 @@ const commands = [
               </label>
               <label>
                 <input name="start" type="radio" value="existing" />
-                <span>App I already have</span>
+                <span>Existing app</span>
               </label>
             </div>
           </fieldset>
@@ -139,7 +127,7 @@ const commands = [
               </label>
             ))}
           </fieldset>
-          <p class="note">It never pushes, deploys or publishes on its own. That is written into every prompt.</p>
+          <p class="note">It never pushes, deploys or publishes on its own.</p>
         </form>
         <div class="window">
           <div class="window-bar">
@@ -163,33 +151,13 @@ const commands = [
     </div>
   </section>
 
-  <section class="container section" id="install">
-    <h2>
-      Or keep it around. <span>Install the skills.</span>
+  <section class="container section">
+    <h2 id="skills">
+      Six skills. <span>For everything after today.</span>
     </h2>
-    <p class="lede">
-      A prompt is one job. The skills are the knowledge behind them. Installed in your project, your agent opens the
-      right one by itself. You can also <a href="/skills/atproto-app">read them here</a> or on
-      <a href={`${REPOSITORY}/tree/main/skills`}>GitHub</a>.
-    </p>
-    <div class="commands">
-      {commands.map(({ label, lines }) => (
-        <div>
-          <h3>{label}</h3>
-          {lines.map((line) => (
-            <div class="command">
-              <code>{line}</code>
-              <button aria-label={`Copy ${line}`} class="button small" data-copy={line} type="button">
-                <span class="swap">
-                  <span>Copy</span>
-                  <span aria-hidden="true">Copied</span>
-                </span>
-              </button>
-            </div>
-          ))}
-        </div>
-      ))}
-    </div>
+    <p class="lede">What the prompts know, in full. Install them and your agent has them at hand in every session.</p>
+    <SkillList />
+    <Commands />
   </section>
 
   <div class="tray" id="tray">

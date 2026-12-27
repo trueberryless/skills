@@ -1,0 +1,35 @@
+---
+import Commands from '../../components/Commands.astro'
+import SkillList from '../../components/SkillList.astro'
+import { REPOSITORY } from '../../data.ts'
+import Page from '../../layouts/Page.astro'
+---
+
+<Page
+  description="Six skills that teach your coding agent how to build an ATproto app: data, sign-in, offline sync, interface and release."
+  markdown="/llms.txt"
+  title="Skills for ATproto apps"
+>
+  <div class="container detail">
+    <header>
+      <h1>Skills</h1>
+      <p class="lede">
+        What the prompts know, in full. Read them here, or install them and your agent has them at hand in every
+        session.
+      </p>
+      <div class="actions">
+        <a class="button main" href="#install">
+          Install
+        </a>
+        <a class="button" href={`${REPOSITORY}/tree/main/skills`}>
+          See the files
+        </a>
+      </div>
+    </header>
+    <SkillList heading="h2" />
+    <div class="install">
+      <h2 id="install">Install</h2>
+      <Commands />
+    </div>
+  </div>
+</Page>

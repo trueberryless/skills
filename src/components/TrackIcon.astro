@@ -3,10 +3,12 @@ import { Brush, Flag, KeyRound, Map, NotebookPen, RefreshCw } from '@lucide/astr
 
 interface Props {
   icon: string
+  size?: number
 }
 
 const ICONS = { brush: Brush, flag: Flag, key: KeyRound, map: Map, notebook: NotebookPen, sync: RefreshCw }
+const { size = 16 } = Astro.props
 const Icon = ICONS[Astro.props.icon as keyof typeof ICONS]
 ---
 
-<Icon aria-hidden="true" size={16} />
+<Icon aria-hidden="true" size={size} />

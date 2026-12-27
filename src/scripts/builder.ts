@@ -5,7 +5,7 @@ import { copyText, showCopied } from './copy.ts'
 import { readPicks, writePicks } from './picks.ts'
 import { announce } from './status.ts'
 
-const list = document.querySelector<HTMLElement>('#prompts')
+const list = document.querySelector<HTMLElement>('#list')
 if (list) startBuilder(list)
 
 function startBuilder(root: HTMLElement) {
@@ -86,6 +86,14 @@ function startBuilder(root: HTMLElement) {
     announce(`${count} prompts`)
   }
 
+  function showTopic(track: string) {
+    filter(track)
+    const url = new URL(window.location.href)
+    if (track === 'all') url.searchParams.delete('topic')
+    else url.searchParams.set('topic', track)
+    history.replaceState(null, '', url)
+  }
+
   if (stored) pick(({ value }) => stored.ids.includes(value))
   for (const input of form.elements) {
     if (!(input instanceof HTMLInputElement)) continue
@@ -93,7 +101,16 @@ function startBuilder(root: HTMLElement) {
     else input.checked = (input.value === 'new') === options.isNew
   }
 
-  for (const button of filters) button.addEventListener('click', () => filter(button.dataset.filter!))
+  for (const button of filters) button.addEventListener('click', () => showTopic(button.dataset.filter!))
+  for (const link of root.querySelectorAll<HTMLElement>('[data-topic]')) {
+    link.addEventListener('click', (event) => {
+      event.preventDefault()
+      showTopic(link.dataset.topic!)
+      document.querySelector('#prompts')?.scrollIntoView()
+    })
+  }
+  const topic = new URLSearchParams(window.location.search).get('topic')
+  if (topic && tracks.includes(topic)) filter(topic)
   for (const box of boxes) box.addEventListener('change', update)
   form.addEventListener('submit', (event) => event.preventDefault())
   form.addEventListener('change', ({ target }) => {
@@ -144,7 +161,7 @@ function startBuilder(root: HTMLElement) {
   new IntersectionObserver(([entry]) => {
     isInBuilder = Boolean(entry?.isIntersecting)
     refreshTray()
-  }).observe(document.querySelector('#build')!)
+  }).observe(document.querySelector('#builder')!)
 
   update()
 }

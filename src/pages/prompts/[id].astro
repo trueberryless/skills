@@ -5,7 +5,7 @@ import type { GetStaticPaths } from 'astro'
 import { composeTask, DEFAULT_OPTIONS, isRecommended } from '../../../lib/compose.ts'
 import PromptCard from '../../components/PromptCard.astro'
 import TrackIcon from '../../components/TrackIcon.astro'
-import { collection, getTrack, SITE, tasks } from '../../data.ts'
+import { collection, getTopicPath, getTrack, SITE, tasks } from '../../data.ts'
 import Page from '../../layouts/Page.astro'
 
 export const getStaticPaths = (() =>
@@ -14,7 +14,9 @@ export const getStaticPaths = (() =>
 const { index, task } = Astro.props
 const { ask, effort, id, result, skill, sources, summary, title } = task
 const track = getTrack(task)
-const next = [1, 2, 3].map((step) => tasks[(index + step) % tasks.length]!)
+const related = tasks.filter((entry) => entry.track === task.track && entry !== task)
+const others = [1, 2, 3].map((step) => tasks[(index + step) % tasks.length]!)
+const next = [...new Set([...related, ...others])].slice(0, 3)
 const recommended = tasks.filter((entry) => isRecommended(entry, DEFAULT_OPTIONS.isNew)).map((entry) => entry.id)
 ---
 
@@ -22,7 +24,7 @@ const recommended = tasks.filter((entry) => isRecommended(entry, DEFAULT_OPTIONS
   <div class="container detail">
     <header>
       <p class="mono">
-        <a href="/#prompts">all prompts</a> / {track.title.toLowerCase()} / {index + 1} of {tasks.length}
+        <a href="/#prompts">prompts</a> / <a href={getTopicPath(track.id)}>{track.title.toLowerCase()}</a>
       </p>
       <h1>{title}</h1>
       <p class="result">{result}</p>
@@ -65,9 +67,11 @@ const recommended = tasks.filter((entry) => isRecommended(entry, DEFAULT_OPTIONS
         <dl>
           <div>
             <dt>Part of</dt>
-            <dd class="track">
-              <TrackIcon icon={track.icon} />
-              {track.title}
+            <dd>
+              <a class="track" href={getTopicPath(track.id)}>
+                <TrackIcon icon={track.icon} />
+                {track.title}
+              </a>
             </dd>
           </div>
           <div>
@@ -97,7 +101,7 @@ const recommended = tasks.filter((entry) => isRecommended(entry, DEFAULT_OPTIONS
         </ul>
       </aside>
     </div>
-    <h2 class="next">Next up</h2>
+    <h2 class="next">Goes well with it</h2>
     <ul class="cards">
       {next.map((entry) => (
         <PromptCard task={entry} />

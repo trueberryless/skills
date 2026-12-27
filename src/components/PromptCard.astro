@@ -1,7 +1,7 @@
 ---
 import type { Task } from '../../lib/compose.ts'
 import { DEFAULT_OPTIONS, isRecommended } from '../../lib/compose.ts'
-import { getTrack } from '../data.ts'
+import { getTopicPath, getTrack } from '../data.ts'
 import TrackIcon from './TrackIcon.astro'
 
 interface Props {
@@ -16,10 +16,10 @@ const presets = [true, false].filter((isNew) => isRecommended(task, isNew)).map(
 
 <li class="card" data-track={track}>
   <div class="card-meta">
-    <span class="track">
+    <a class="track" data-topic={track} href={getTopicPath(track)}>
       <TrackIcon icon={getTrack(task).icon} />
       {getTrack(task).title}
-    </span>
+    </a>
     {ask && <span class="pill ask">ask first</span>}
     <span class="pill">
       <span class="sr-only">Effort: </span>

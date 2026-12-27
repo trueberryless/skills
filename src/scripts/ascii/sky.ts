@@ -61,10 +61,12 @@ export function startSky(canvas: HTMLCanvasElement) {
 
 function createSlots(cols: number, rows: number): { col: number; row: number }[] {
   const random = createRandom(3)
-  const [across, down] = [Math.max(1, Math.floor(cols / SIZE.width)), Math.max(1, Math.floor((rows - 1) / SIZE.height))]
-  const gap = cols / across
+  const start = cols > 100 ? Math.floor(cols * 0.5) : 0
+  const across = Math.max(1, Math.floor((cols - start) / SIZE.width))
+  const down = Math.max(1, Math.floor((rows - 1) / SIZE.height))
+  const gap = (cols - start) / across
   const slots = Array.from({ length: across * down }, (_, index) => ({
-    col: Math.floor((index % across) * gap + random() * Math.max(0, gap - 5)),
+    col: start + Math.floor((index % across) * gap + random() * Math.max(0, gap - 5)),
     order: random(),
     row: Math.min(rows - 5, Math.floor(index / across) * SIZE.height + random() * 1.4),
   }))

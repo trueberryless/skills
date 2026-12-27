@@ -1,0 +1,30 @@
+---
+import { group } from '../data.ts'
+
+const commands = [
+  { label: 'For most agents', lines: ['npx skills add trueberryless/skills'] },
+  {
+    label: 'In Claude Code',
+    lines: ['/plugin marketplace add trueberryless/skills', `/plugin install ${group.name}@trueberryless`],
+  },
+]
+---
+
+<div class="commands">
+  {commands.map(({ label, lines }) => (
+    <div>
+      <h3>{label}</h3>
+      {lines.map((line) => (
+        <div class="command">
+          <code>{line}</code>
+          <button aria-label={`Copy ${line}`} class="button small" data-copy={line} type="button">
+            <span class="swap">
+              <span>Copy</span>
+              <span aria-hidden="true">Copied</span>
+            </span>
+          </button>
+        </div>
+      ))}
+    </div>
+  ))}
+</div>

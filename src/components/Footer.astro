@@ -10,7 +10,7 @@ import Logo from './Logo.astro'
         <Logo size={28} />
         skills
       </a>
-      <p>Everything here is free to take, change and pass on.</p>
+      <p>Free and open source, forever.</p>
     </div>
     <nav aria-label="Footer">
       <ul>
@@ -18,29 +18,26 @@ import Logo from './Logo.astro'
           <a href="/#prompts">Prompts</a>
         </li>
         <li>
-          <a href="/#install">Install</a>
+          <a href="/skills">Skills</a>
         </li>
         <li>
-          <a href={`${REPOSITORY}/issues`}>Suggest something</a>
+          <a href="/#build">Your prompt</a>
         </li>
       </ul>
       <ul>
-        <li>
-          <a href="/llms.txt">llms.txt</a>
-        </li>
         <li>
           <a href={REPOSITORY}>GitHub</a>
         </li>
         <li>
-          <a href="/privacy">Privacy</a>
+          <a href={`${REPOSITORY}/issues`}>Suggest something</a>
+        </li>
+        <li>
+          <a href="/llms.txt">llms.txt</a>
         </li>
       </ul>
       <ul>
         <li>
-          <a href="https://felixs.dev">felixs.dev</a>
-        </li>
-        <li>
-          <a href="https://skytick.dev">skytick.dev</a>
+          <a href="/privacy">Privacy</a>
         </li>
         <li>
           <a href="https://www.netlify.com">Deployed on Netlify</a>
@@ -51,8 +48,5 @@ import Logo from './Logo.astro'
   <div class="meadow">
     <canvas aria-hidden="true" id="meadow"></canvas>
     <button aria-label="Pet the cat" id="cat" type="button"></button>
-    <button class="pause" data-pause type="button">
-      pause
-    </button>
   </div>
 </footer>

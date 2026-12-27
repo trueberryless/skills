@@ -59,9 +59,11 @@ const url = `${SITE}${path}`
           skills
         </a>
         <nav aria-label="Main">
-          <a href="/#prompts">Prompts</a>
-          <a class="wide-only" href="/#install">
-            Install
+          <a href="/#prompts" aria-current={path.startsWith('/prompts') ? 'true' : undefined}>
+            Prompts
+          </a>
+          <a href="/skills" aria-current={path.startsWith('/skills') ? 'true' : undefined}>
+            Skills
           </a>
           <a href={REPOSITORY}>GitHub</a>
         </nav>

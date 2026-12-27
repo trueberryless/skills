@@ -1,0 +1,30 @@
+---
+import { ArrowRight } from '@lucide/astro'
+
+import { getSkillTrack, skills, tasks } from '../data.ts'
+import TrackIcon from './TrackIcon.astro'
+
+interface Props {
+  heading?: 'h2' | 'h3'
+}
+
+const { heading: Heading = 'h3' } = Astro.props
+---
+
+<ul class="cards skill-cards">
+  {skills.map(({ name, summary, title }) => {
+    const count = tasks.filter(({ skill }) => skill === name).length
+    return (
+      <li class="card skill-card">
+        <TrackIcon icon={getSkillTrack(name).icon} size={22} />
+        <Heading>
+          <a href={`/skills/${name}`}>{title}</a>
+        </Heading>
+        <p class="summary">{summary}</p>
+        <p class="mono skill-more">
+          {count} prompts use it <ArrowRight aria-hidden="true" size={16} />
+        </p>
+      </li>
+    )
+  })}
+</ul>

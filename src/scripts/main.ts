@@ -1,3 +1,4 @@
+import './header.ts'
 import './theme.ts'
 import './copy.ts'
 import './builder.ts'
@@ -5,7 +6,6 @@ import './adding.ts'
 
 import { startHero } from './ascii/hero.ts'
 import { startMeadow } from './ascii/meadow.ts'
-import { isPaused, setPaused } from './ascii/screen.ts'
 import { announce } from './status.ts'
 
 const hero = document.querySelector<HTMLCanvasElement>('#balloon')
@@ -18,21 +18,8 @@ if (cat && meadow) {
   cat.addEventListener('click', () => announce('The cat purrs.'))
 }
 
-const pauseButtons = [...document.querySelectorAll('[data-pause]')]
-for (const button of pauseButtons) {
-  button.addEventListener('click', () => {
-    setPaused(!isPaused)
-    showPaused()
-  })
-}
-showPaused()
-
 const greeting = document.querySelector('#greeting')
 if (greeting) greeting.textContent = getGreeting(new Date())
-
-function showPaused() {
-  for (const button of pauseButtons) button.textContent = isPaused ? 'play' : 'pause'
-}
 
 function getGreeting(date: Date): string {
   const hour = date.getHours()
@@ -43,3 +30,8 @@ function getGreeting(date: Date): string {
   if (hour < 22) return `${time}, one small thing before dinner?`
   return `${time}, quiet hours`
 }
+
+console.log(
+  '%c  /\\_/\\\n ( o.o )  oh, hello\n  > ^ <   the source is at https://github.com/trueberryless/skills',
+  'font-family: monospace',
+)

@@ -6,34 +6,40 @@
 
 :root {
   --accent: #b0330c;
-  --ascii-faint: #a9cfea;
-  --ascii-grass: #3f8f4a;
-  --ascii-leaf: #2f7f45;
+  --ascii-bg: #b4dbf8;
+  --ascii-grass: #2f7f3f;
+  --ascii-leaf: #1f6f3a;
   --ascii-light: #ffffff;
-  --ascii-line: #4f7f9f;
-  --bg: #dcefff;
-  --border: #a9cde8;
-  --card: #f5fbff;
-  --muted: #41607a;
+  --ascii-line: #3f6d8e;
+  --bg: #fffaf0;
+  --border: #e8dcc6;
+  --card: #fff;
+  --hero: linear-gradient(#74bbf4, #a8d5f8 45%, #d6ebf9 72%, var(--bg));
+  --meadow: linear-gradient(var(--bg), #cfe7f8 30%, #9ccff5);
+  --muted: #5b5648;
   --on-accent: #fff;
+  --sky: linear-gradient(var(--bg), #cde6f9 9rem, #cde6f9 20rem, var(--bg) 44rem);
   --stripe-1: #e4532f;
   --stripe-2: #e79a1c;
   --stripe-3: #fffdf5;
   --stripe-4: #1d4f91;
-  --stripe-5: #2f8fc4;
+  --stripe-5: #1f7fb5;
   --stripe-6: #6b4a34;
-  --text: #0f2a44;
+  --text: #14283d;
   color-scheme: light;
 }
 
 :root[data-theme='dark'] {
   --accent: #ffb36b;
-  --ascii-faint: #2b2f3a;
+  --ascii-bg: #000000;
   --ascii-grass: #5f9a62;
   --ascii-leaf: #6fae6b;
   --ascii-light: #f6edd8;
   --ascii-line: #6f7a92;
   --bg: #000;
+  --hero: none;
+  --meadow: none;
+  --sky: none;
   --border: #2a2a2e;
   --card: #070708;
   --muted: #a8a39a;
@@ -57,7 +63,7 @@
 
   html {
     background: var(--bg);
-    scroll-padding-block: 5.5rem 6rem;
+    scroll-padding-block: calc(6rem + env(safe-area-inset-top)) 6rem;
     text-size-adjust: 100%;
   }
 
@@ -72,6 +78,7 @@
       sans-serif;
     margin: 0;
     min-height: 100dvh;
+    overflow-x: clip;
   }
 
   main {
@@ -230,17 +237,28 @@
   }
 
   .header {
+    border-bottom: 1px solid transparent;
     padding-top: env(safe-area-inset-top);
-    position: absolute;
+    position: fixed;
+    top: 0;
+    transition:
+      background 0.2s,
+      border-color 0.2s;
     width: 100%;
     z-index: 5;
+  }
+
+  .header[data-scrolled] {
+    backdrop-filter: blur(12px);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    border-color: var(--border);
   }
 
   .header .container {
     align-items: center;
     display: flex;
     gap: 1.5rem;
-    height: 4.5rem;
+    height: 4rem;
   }
 
   .header nav {
@@ -257,6 +275,7 @@
     text-decoration: none;
   }
 
+  .header nav a[aria-current],
   .header nav a:hover,
   .footer a:hover {
     color: var(--accent);
@@ -297,12 +316,6 @@
   [data-theme='dark'] .moon,
   :root:not([data-theme='dark']) .sun {
     display: none;
-  }
-
-  @media (width < 30rem) {
-    .wide-only {
-      display: none !important;
-    }
   }
 
   .button {
@@ -387,37 +400,27 @@
     gap: 0.75rem;
   }
 
-  .pause {
-    background: var(--bg);
-    bottom: 0.75rem;
-    color: var(--muted);
-    font:
-      0.8125rem 'Geist Mono Variable',
-      ui-monospace,
-      monospace;
-    min-height: 1.75rem;
-    padding-inline: 0.25rem;
-    position: absolute;
-    right: 1rem;
-  }
-
-  .pause:hover {
-    color: var(--text);
-  }
-
   .hero {
-    border-bottom: 1px solid var(--border);
     display: grid;
     min-height: min(100dvh, 58rem);
-    overflow: hidden;
     position: relative;
   }
 
+  .hero::before,
   .hero canvas {
-    height: 100%;
+    height: calc(100% + 9rem);
     inset: 0;
     position: absolute;
     width: 100%;
+  }
+
+  .hero::before {
+    background: var(--hero);
+    content: '';
+  }
+
+  .hero canvas {
+    mask-image: linear-gradient(#000 calc(100% - 15rem), transparent);
   }
 
   .hero .container {
@@ -443,7 +446,8 @@
     font-style: normal;
   }
 
-  .hero .lede {
+  .hero .lede,
+  .hero .mono {
     color: var(--text);
   }
 
@@ -487,6 +491,7 @@
 
   .section {
     display: grid;
+    position: relative;
     gap: 1.5rem;
     padding-block: clamp(5rem, 9vw, 8rem);
   }
@@ -520,7 +525,7 @@
   @media (width >= 48rem) {
     .filters {
       position: sticky;
-      top: 0.75rem;
+      top: 4.5rem;
     }
   }
 
@@ -583,6 +588,15 @@
     gap: 0.5rem;
   }
 
+  a.track {
+    min-height: 1.75rem;
+    text-decoration: none;
+  }
+
+  a.track:hover {
+    color: var(--accent);
+  }
+
   .card .track {
     margin-inline-end: auto;
   }
@@ -603,16 +617,16 @@
     color: var(--accent);
   }
 
-  .card h3 {
+  .card :is(h2, h3) {
     font-size: 1.375rem;
     line-height: 1.2;
   }
 
-  .card h3 a {
+  .card :is(h2, h3) a {
     text-decoration: none;
   }
 
-  .card h3 a:hover {
+  .card :is(h2, h3) a:hover {
     text-decoration: underline;
     text-decoration-thickness: 1px;
   }
@@ -623,6 +637,45 @@
 
   .card .summary {
     color: var(--muted);
+  }
+
+  .skill-card {
+    align-content: start;
+    grid-row: span 4;
+  }
+
+  .skill-card > svg {
+    color: var(--accent);
+  }
+
+  .skill-card a::after {
+    content: '';
+    inset: 0;
+    position: absolute;
+  }
+
+  .skill-more {
+    align-items: center;
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .skill-more svg {
+    transition: translate 0.2s;
+  }
+
+  .skill-card:hover .skill-more svg {
+    translate: 0.25rem 0;
+  }
+
+  .install {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .install h2 {
+    font-size: 2rem;
   }
 
   .card-actions {
@@ -665,26 +718,41 @@
   }
 
   .build {
-    border-block: 1px solid var(--border);
+    background: var(--sky);
     overflow: hidden;
     position: relative;
   }
 
-  .build canvas {
-    height: 26rem;
-    width: 100%;
+  .build h2 span {
+    color: color-mix(in srgb, var(--text) 68%, var(--ascii-bg));
   }
 
-  @media (width >= 48rem) {
-    .build canvas {
-      height: 18rem;
-    }
+  .build canvas {
+    height: 25rem;
+    inset: 1rem 0 auto;
+    position: absolute;
+    width: 100%;
   }
 
   .build .container {
     display: grid;
     gap: 1rem;
-    padding-block: 2.5rem clamp(4rem, 8vw, 7rem);
+    padding-block: 27rem clamp(4rem, 8vw, 7rem);
+    position: relative;
+  }
+
+  @media (width >= 60rem) {
+    .build canvas {
+      height: 22rem;
+    }
+
+    .build .container {
+      padding-top: 10rem;
+    }
+
+    .build .builder {
+      margin-top: 5rem;
+    }
   }
 
   .builder {
@@ -1119,7 +1187,7 @@
   }
 
   .footer {
-    border-top: 1px solid var(--border);
+    background: var(--meadow);
     overflow: hidden;
   }
 
@@ -1161,11 +1229,6 @@
     width: 100%;
   }
 
-  .meadow .pause {
-    bottom: 0;
-    min-height: 1.5rem;
-  }
-
   #cat {
     bottom: 2rem;
     height: 3.5rem;
@@ -1195,10 +1258,5 @@
   ::before,
   ::after {
     transition: none !important;
-  }
-
-  .pause {
-    background: var(--bg);
-    display: none;
   }
 }

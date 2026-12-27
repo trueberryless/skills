@@ -17,3 +17,11 @@ export function createTextResponse(text: string, type = 'text/markdown'): Respon
 export function getTrack(task: Task) {
   return group.tracks.find(({ id }) => id === task.track)!
 }
+
+export function getSkillTrack(name: string) {
+  return getTrack(tasks.find(({ skill }) => skill === name)!)
+}
+
+export function getTopicPath(track: string): string {
+  return `/?topic=${track}#prompts`
+}

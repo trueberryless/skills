@@ -18,7 +18,9 @@ const prompts = tasks.filter(({ skill }) => skill === name)
 <Page description={summary} markdown={`/skills/${name}.md`} title={`${title}, a skill for coding agents`}>
   <div class="container detail">
     <header>
-      <p class="mono">skills / {name}</p>
+      <p class="mono">
+        <a href="/skills">skills</a> / {title.toLowerCase()}
+      </p>
       <h1>{title}</h1>
       <p class="lede">{summary}</p>
       <div class="actions">
@@ -73,6 +75,7 @@ const prompts = tasks.filter(({ skill }) => skill === name)
         )}
         <p>
           Something wrong or missing here?
+          <br />
           <a href={`${REPOSITORY}/edit/main/skills/${name}/SKILL.md`}>Edit this skill</a>.
         </p>
       </aside>
