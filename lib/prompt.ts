@@ -12,11 +12,11 @@ export function createPrompt({ skills }: Collection, group: Group, site: string)
 }
 
 export function createSkillText({ body, name }: Skill, site: string): string {
-  return body.replace(FILE_RE, `${site}/skills/${name}/$1`).trim()
+  return body.replace(FILE_RE, `${site}/files/${name}/$1`).trim()
 }
 
 export function createSkillMarkdown({ body, name }: Skill): string {
-  return body.replace(TITLE_RE, '').replace(TASK_RE, '- ').replace(FILE_RE, `[\`$1\`](/skills/${name}/$1)`)
+  return body.replace(TITLE_RE, '').replace(TASK_RE, '- ').replace(FILE_RE, `[\`$1\`](/files/${name}/$1)`)
 }
 
 export function createIndex({ groups, skills }: Collection, site: string): string {

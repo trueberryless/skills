@@ -1,7 +1,10 @@
 import { defineConfig, devices } from '@playwright/test'
 
-const PORT = 4180
-const baseURL = `http://127.0.0.1:${PORT}`
+const BUILT_PORT = 4180
+const DEV_PORT = 4181
+
+export const BUILT_ORIGIN = `http://127.0.0.1:${BUILT_PORT}`
+export const DEV_ORIGIN = `http://127.0.0.1:${DEV_PORT}`
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -13,15 +16,13 @@ export default defineConfig({
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
     ...devices['Desktop Chrome'],
-    baseURL,
+    baseURL: BUILT_ORIGIN,
     permissions: ['clipboard-read', 'clipboard-write'],
     screenshot: 'only-on-failure',
     trace: 'on-first-retry',
   },
-  webServer: {
-    command: `pnpm preview --port ${PORT} --ignore-lock`,
-    url: baseURL,
-    reuseExistingServer: false,
-    timeout: 30_000,
-  },
+  webServer: [
+    { command: `pnpm preview --port ${BUILT_PORT} --ignore-lock`, url: BUILT_ORIGIN },
+    { command: `pnpm dev --port ${DEV_PORT} --ignore-lock`, url: DEV_ORIGIN },
+  ],
 })

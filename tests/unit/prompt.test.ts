@@ -17,7 +17,7 @@ describe('createPrompt', () => {
   })
 
   test('links to files that only exist next to a skill', () => {
-    expect(prompt).toContain('https://example.com/skills/offline-sync/assets/merge.ts')
+    expect(prompt).toContain('https://example.com/files/offline-sync/assets/merge.ts')
     expect(prompt).not.toMatch(/`references\//)
   })
 
@@ -31,7 +31,7 @@ describe('createSkillMarkdown', () => {
     const markdown = createSkillMarkdown(collection.skills.get('offline-sync')!)
     expect(markdown).not.toMatch(/^# /)
     expect(markdown).not.toContain('[ ]')
-    expect(markdown).toContain('[`assets/merge.ts`](/skills/offline-sync/assets/merge.ts)')
+    expect(markdown).toContain('[`assets/merge.ts`](/files/offline-sync/assets/merge.ts)')
   })
 })
 
