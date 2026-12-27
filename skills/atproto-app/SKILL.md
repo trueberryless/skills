@@ -2,6 +2,9 @@
 name: atproto-app
 description: Plan and scaffold a web app on ATproto (the Atmosphere, the network behind Bluesky) where people sign in with their own account and keep their own data. Use when someone wants to start, bootstrap or structure an ATproto app, client or appview with airspace, asks where their data should live, or wants to turn an existing app into an ATproto app. Covers choosing the kind of app, the stack, the order of work and what "done" means.
 license: MIT
+metadata:
+  title: Start
+  summary: Turn an idea into a small app that works, in an order where nothing has to be redone.
 ---
 
 # Start an ATproto app

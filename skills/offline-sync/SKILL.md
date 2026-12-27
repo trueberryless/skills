@@ -2,6 +2,9 @@
 name: offline-sync
 description: Store data on the device first and sync it without losing anything - IndexedDB with Dexie, an outbox, three-way merging per field, deletions, several tabs, retries and account switching. Use when building an offline-first or local-first web app, adding sync with a PDS or another backend, or when sync overwrites, duplicates, resurrects or loses data.
 license: MIT
+metadata:
+  title: Offline sync
+  summary: Save on the device first, then merge several devices without losing a word.
 ---
 
 # Save first, then sync without losing anything

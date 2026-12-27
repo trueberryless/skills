@@ -2,6 +2,9 @@
 name: atproto-data
 description: Design and publish the records of an ATproto app with airspace - lexicons, collections, record keys, private spaces versus public records, schema changes and the _lexicon DNS record. Use when defining or changing a lexicon, choosing what is public or private, writing records in batches, seeing invalid_scope or "Could not resolve Lexicon", or publishing lexicons.
 license: MIT
+metadata:
+  title: Data
+  summary: Decide what your app stores, who can see it, and publish the schemas.
 ---
 
 # Model data on ATproto

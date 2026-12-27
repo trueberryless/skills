@@ -5,7 +5,15 @@ import { describe, expect, test } from 'vitest'
 import { createMarketplace, getProblems, loadCollection } from '../../lib/collection.ts'
 import type { Collection, Skill } from '../../lib/collection.ts'
 
-const skill: Skill = { body: 'Text', description: 'Does it.', files: [], folder: 'demo', name: 'demo' }
+const skill: Skill = {
+  body: 'Text',
+  description: 'Does it.',
+  files: [],
+  folder: 'demo',
+  name: 'demo',
+  summary: 'It does it.',
+  title: 'Demo',
+}
 
 function createCollection(changes: Partial<Skill> = {}, skills = ['demo']): Collection {
   const group = { body: '', description: 'A group.', name: 'group', skills, title: 'Group' }

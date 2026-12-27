@@ -2,6 +2,9 @@
 name: atproto-sign-in
 description: Add ATproto OAuth sign-in to a browser app with airspace - client metadata, scopes, private-space permission with a fallback, restoring sessions offline, switching accounts and signing out. Use when building or debugging login with a Bluesky or Atmosphere account, handles, redirect loops, invalid_scope, sessions that vanish, or sign-in on localhost and deploy previews.
 license: MIT
+metadata:
+  title: Sign-in
+  summary: Let people use the account they already have, and handle a no kindly.
 ---
 
 # Sign in with an Atmosphere account

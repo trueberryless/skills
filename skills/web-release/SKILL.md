@@ -2,6 +2,9 @@
 name: web-release
 description: Get a web app ready for real people - tests, CI, offline support and updates, security headers, privacy page, link previews, llms.txt and a deploy checklist. Use when preparing a launch or deploy, setting up checks and CI for a web app, adding a PWA or service worker, fixing stale versions after a deploy, or asking what is still missing before going live.
 license: MIT
+metadata:
+  title: Release
+  summary: Tests, updates, privacy and the last checks before real people arrive.
 ---
 
 # Release a web app

@@ -70,12 +70,13 @@ async function loadGroup(root: string, file: string): Promise<Group> {
 
 async function loadSkill(root: string, folder: string): Promise<Skill> {
   const directory = join(root, 'skills', folder)
-  const { body, data } = await loadMarkdown<{ description: string; name: string }>(join(directory, 'SKILL.md'))
+  const { body, data } = await loadMarkdown<SkillFrontmatter>(join(directory, 'SKILL.md'))
   const entries = await readdir(directory, { recursive: true, withFileTypes: true })
   const files = entries
     .filter((entry) => entry.isFile() && entry.name !== 'SKILL.md')
     .map((entry) => join(entry.parentPath, entry.name).slice(directory.length + 1))
-  return { body, description: data.description, files: files.toSorted(), folder, name: data.name }
+  const { description, metadata, name } = data
+  return { body, description, files: files.toSorted(), folder, name, summary: metadata.summary, title: metadata.title }
 }
 
 async function loadMarkdown<T>(path: string): Promise<{ body: string; data: T }> {
@@ -89,7 +90,7 @@ export interface Collection {
   skills: Map<string, Skill>
 }
 
-interface Group {
+export interface Group {
   body: string
   description: string
   name: string
@@ -102,6 +103,14 @@ export interface Skill {
   description: string
   files: string[]
   folder: string
+  name: string
+  summary: string
+  title: string
+}
+
+interface SkillFrontmatter {
+  description: string
+  metadata: { summary: string; title: string }
   name: string
 }
 

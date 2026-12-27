@@ -2,6 +2,9 @@
 name: web-interface
 description: Design and build calm, accessible and responsive web interfaces - layout, alignment, color, typography, loading and empty states, motion, forms, keyboard use and wording. Use when building, styling, polishing or reviewing any page or component, when something looks off, misaligned, crowded or generic, or for accessibility and small-screen problems.
 license: MIT
+metadata:
+  title: Interface
+  summary: Make it calm, aligned and usable for everyone, on every screen.
 ---
 
 # Build an interface people enjoy
