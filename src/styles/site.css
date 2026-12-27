@@ -235,6 +235,10 @@
     font-weight: 500;
   }
 
+  :root {
+    --bar: color-mix(in srgb, var(--bg) 95%, transparent);
+  }
+
   .header {
     view-transition-name: header;
     border-bottom: 1px solid transparent;
@@ -250,7 +254,7 @@
 
   .header[data-scrolled] {
     backdrop-filter: blur(12px);
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    background: var(--bar);
     border-color: var(--border);
   }
 
@@ -503,8 +507,54 @@
   @media (width >= 48rem) {
     .filters {
       position: sticky;
-      top: 4.5rem;
+      top: calc(4rem + env(safe-area-inset-top));
     }
+  }
+
+  .filters[data-dock] {
+    background: none;
+    border-color: transparent;
+  }
+
+  .filters[data-dock='flush'] {
+    z-index: 6;
+  }
+
+  .filters[data-dock]::before,
+  .filters[data-dock]::after {
+    backdrop-filter: blur(12px);
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    z-index: -1;
+  }
+
+  .filters[data-dock]::before {
+    background: var(--bar);
+    border: 1px solid var(--border);
+    border-radius: 0 0 0.75rem 0.75rem;
+    border-top: 0;
+    inset: -1px;
+  }
+
+  .filters[data-dock='flush']::before {
+    border-end-start-radius: 0;
+  }
+
+  .filters[data-dock]::after {
+    --curve: 0.75rem;
+    --edge:
+      transparent calc(var(--curve) - 1px), var(--border) calc(var(--curve) - 0.5px) var(--curve),
+      var(--bar) calc(var(--curve) + 0.5px);
+    --hole: transparent calc(var(--curve) - 1px), #000 calc(var(--curve) - 0.5px);
+    background:
+      radial-gradient(circle at 0 100%, var(--edge)) 0 0 / var(--curve) 100% no-repeat,
+      radial-gradient(circle at 100% 100%, var(--edge)) 100% 0 / var(--curve) 100% no-repeat;
+    height: var(--curve);
+    inset: -1px calc(-1 * var(--curve)) auto;
+    mask:
+      radial-gradient(circle at 0 100%, var(--hole)) 0 0 / var(--curve) 100% no-repeat,
+      radial-gradient(circle at 100% 100%, var(--hole)) 100% 0 / var(--curve) 100% no-repeat;
   }
 
   .filters button {
@@ -1263,9 +1313,14 @@
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .header[data-scrolled] {
+  :root {
+    --bar: var(--bg);
+  }
+
+  .header[data-scrolled],
+  .filters[data-dock]::before,
+  .filters[data-dock]::after {
     backdrop-filter: none;
-    background: var(--bg);
   }
 
   .tray {

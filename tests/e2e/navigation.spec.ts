@@ -118,3 +118,23 @@ for (const [motion, isFading] of [
     expect(await takeFades(), 'to a section of another page').toBe(expected)
   })
 }
+
+test('the filters join the header while the list scrolls by', async ({ page }) => {
+  await page.setViewportSize({ height: 900, width: 1440 })
+  await page.goto('/')
+  const filters = page.getByRole('group', { name: 'Filter the prompts' })
+  const scrollTo = (selector: string, block: ScrollLogicalPosition) =>
+    page.locator(selector).evaluate((element, position) => element.scrollIntoView({ block: position }), block)
+  await expect(filters).not.toHaveAttribute('data-dock')
+
+  await scrollTo('.card:nth-child(12)', 'center')
+  await expect(filters).toHaveAttribute('data-dock', 'flush')
+  const [bar, header] = [await filters.boundingBox(), await page.locator('.header').boundingBox()]
+  expect(bar!.y).toBe(header!.y + header!.height - 1)
+
+  await scrollTo('#build', 'start')
+  await expect(filters).toHaveAttribute('data-dock', 'leaving')
+
+  await page.setViewportSize({ height: 844, width: 390 })
+  await expect(filters).not.toHaveAttribute('data-dock')
+})
